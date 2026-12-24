@@ -204,6 +204,43 @@ dialog p{font-size:14px;line-height:1.65;margin:4px 0 10px;color:#435356}
 #keepsake small{display:block;line-height:1.5;margin-top:4px}
 #ribbon{padding:7px 16px;min-height:42px;margin-left:auto;border-radius:40px;background:#26514b;color:var(--paper);white-space:nowrap;font-size:14px}
 #game[data-mode=echo] #stats{gap:7px;align-items:center}
+#invite{position:absolute;transform:translate(-50%,-50%);display:flex;gap:7px;align-items:center;justify-content:center;
+  border:1px solid #fff9ef;border-radius:32px;background:#fffdf3f5;box-shadow:0 4px 20px #17394428;padding:7px 12px 7px 9px;
+  font-size:14px;font-weight:600;color:#2b504b;min-height:47px;white-space:nowrap}
+#invite:after{content:'';position:absolute;bottom:-6px;left:24px;width:14px;height:14px;background:#fffdf3;transform:skew(-25deg) rotate(-45deg);border-radius:3px}
+#invite img{width:34px;height:31px;object-fit:contain;filter:drop-shadow(0 2px 2px #60402227)}
+#invite svg{width:14px;height:14px;color:#9c3d22}
+#extra,#backToEcho{min-height:42px;padding:0 11px;border:1px solid #30575160;border-radius:32px;color:#254d49;font-size:14px;line-height:1.25;background:#fffdf2d9;white-space:nowrap;pointer-events:auto;text-shadow:none}
+#extra:hover,#backToEcho:hover,#invite:hover{background:#fffef8;border-color:#8a6037}
+#start:disabled,#extra:disabled{opacity:.57}
+#choices button:disabled{visibility:hidden;pointer-events:none}
+#readout{display:flex;align-items:center;gap:10px}
+#readout #stats{flex-wrap:wrap}
+#backToEcho{margin-top:9px;font-size:12px;min-height:32px;padding-inline:10px}
+#game[data-mode=echo] #stats:has(.cue){gap:3px}
+#stats .cue{border-radius:50%;width:24px;height:24px;font:600 13px/22px var(--sans);border:1px solid #36574966;text-align:center;background:#fffdf4bf;color:#27524a}
+#stats .cue.now{background:#934126;color:#fff}
+#stats .cue.blank{color:transparent;background:transparent;border-style:dashed;border-color:currentColor;outline:1px dashed #46605d77;outline-offset:-2px}
+[data-night=yes] #stats .cue.blank{outline-color:#fff9}
+#game[data-mode=echo][data-phase=teach] #meadow{cursor:pointer}
+#game[data-mode=echo] .actionline{gap:8px}
+#game[data-mode=echo] #start{padding-inline:15px;gap:4px}
+@media(max-width:900px),(max-aspect-ratio:11/10){
+  #readout{justify-content:center;gap:8px}
+  #backToEcho{margin-top:4px;min-height:30px}
+  #extra{min-height:40px;font-size:13px}
+  #invite{gap:4px;font-size:13px;padding:5px 9px;min-height:44px}
+  #invite img{width:27px;height:27px}
+}
+@media(max-height:730px){#extra{min-height:34px}}
+@media(orientation:landscape) and (max-height:615px){
+  #readout{justify-content:flex-start;flex-wrap:wrap;gap:3px}
+  #game[data-mode=echo] #start,#extra{padding:0 8px;font-size:12px;min-height:34px}
+  #game[data-mode=echo] .actionline{gap:5px}
+  #game[data-mode=echo] #start svg{display:none}
+  #stats .cue{width:19px;height:19px;line-height:17px;font-size:11px}
+  #backToEcho{margin-top:0;font-size:11px;min-height:25px}
+}
 #stats .beat{display:block;border-radius:50%;width:10px;height:10px;border:1.25px solid currentColor;background:#fffc}
 #stats .beat.on{background:currentColor}
 #game[data-mode=echo] #meadow{cursor:default}
@@ -285,13 +322,15 @@ dialog p{font-size:14px;line-height:1.65;margin:4px 0 10px;color:#435356}
     <div class="chapter"><i></i><span id="chapter">雪野初见</span></div>
     <h2 id="goal">摸摸它的头</h2>
     <p id="tip" aria-live="polite">从耳朵中间，轻轻往下摸。</p>
-    <div id="stats" hidden></div>
+    <div id="readout"><div id="stats" hidden></div><button id="backToEcho" type="button" hidden>回到跟学</button></div>
     <div class="actionline">
       <button id="start" class="primary" hidden><span>开始</span><svg><use href="#i-start"/></svg></button>
+      <button type="button" id="extra" hidden>教它动作</button>
       <a id="panorama" href="./brush.html"  hidden>全景梳毛<svg><use href="#i-start"/></svg></a>
     </div>
   </aside>
   <div id="hints" aria-label="白狐互动"><div class="target" id="target" aria-hidden="true" hidden><i></i><span></span></div></div>
+  <button type="button" id="invite" hidden><img alt=""><span></span><svg><use href="#i-start"/></svg></button>
   <div id="choices" hidden aria-label="选择藏着松果的帽子">
     <button aria-label="左边的帽子">1</button><button aria-label="中间的帽子">2</button><button aria-label="右边的帽子">3</button>
   </div>
@@ -312,7 +351,7 @@ dialog p{font-size:14px;line-height:1.65;margin:4px 0 10px;color:#435356}
     <button data-game="echo" aria-pressed="false"><span><img data-img="plum" alt=""></span>学动作</button>
     <button data-game="comb" aria-pressed="false"><span><img data-img="comb" alt=""></span>梳梳毛</button>
   </nav>
-  <p class="sr" id="keys">聚焦雪地后用方向键移动，空格与白狐互动或开始小游戏。自由玩耍时按空格，将雪花送到它鼻尖上。找松果或学动作时按 1、2、3 选择。按 Esc 退出当前玩法。</p>
+  <p class="sr" id="keys">聚焦雪地后用方向键移动，空格与白狐互动或开始小游戏。自由玩耍时按空格，将雪花送到它鼻尖上。找松果或学动作时按 1、2、3 选择。梳毛时用左右键选树叶，向下键或空格顺毛梳。按 Esc 退出当前玩法。</p>
   <div id="waiting" role="status"><span class="arrive">雪听</span><span>白狐正踏雪而来…</span></div>
 </main>
 <dialog id="book" aria-labelledby="bookTitle">
@@ -434,7 +473,7 @@ const Snow=(()=>{
       this.x=clamp(this.x,-this.travel,this.travel);this.dest=clamp(this.dest,-this.travel,this.travel);
       if(this.flight&&this.phase==='fly'){
         const f=this.flight;
-        f.to.x=clamp(f.to.x,-this.travel,this.travel);
+        f.to.x=Math.sign(f.to.x)*clamp(Math.abs(f.to.x),this.reach+9,this.travel);
         f.to.y=y;
       }
     }
@@ -462,25 +501,40 @@ const Snow=(()=>{
         default:return null;
       }
     }
+    get reach(){return this.half*.86+21}
     launch(){
       const d=clamp(this.score/14);
       const prev=this.x;
       const dir=Math.abs(prev)>.42*this.travel?-Math.sign(prev):(this.rng()<.5?-1:1);
       this.sign=dir;
-      const x=dir*this.travel*random(.47,.96,this.rng);
-      const from={x:this.nose.x,y:this.nose.y-39};
-      this.flight={from,to:{x,y:this.line},duration:mix(1.72,1.02,d),arch:mix(381,352,d)};
+      // The centre of a parked basket must never cover either landing lane.
+      const x=dir*random(Math.max(this.reach+9,.47*this.travel),this.travel*.97,this.rng);
+      const from={x:this.nose.x-27,y:this.nose.y-21};
+      const wind=this.result!=='miss'&&this.score>=3&&this.score%3===0;
+      this.flight={from,to:{x,y:this.line},wind,duration:mix(1.72,1.02,d)+(wind?.32:0),arch:mix(381,352,d)};
       this.switch('fly');
+    }
+    // A gust pushes the snowball across the field. Its shadow settles early
+    // enough for a keyboard player to cross both lanes at maximum speed.
+    landing(){
+      const f=this.flight;
+      if(!f.wind)return f.to.x;
+      return f.to.x*mix(-.87,1,ease((this.time/f.duration-.10)/.37));
+    }
+    inFlight(t){
+      const {from,to,arch,wind}=this.flight;
+      const x=mix(from.x,to.x,t)-(wind?to.x*.87*Math.sin(Math.PI*t):0);
+      return {x,y:mix(from.y,to.y,t)-4*arch*t*(1-t)};
     }
     ball(){
       if(this.phase==='ready')return {x:-211,y:875,r:44};
       if(this.phase==='load'){
         const t=this.feed?ease(this.time/.61):1;
-        return {x:mix(-211,this.nose.x,t),y:mix(875,this.nose.y-39,t)-t*(1-t)*213,r:mix(44,35,t)};
+        return {x:mix(-211,this.nose.x-27,t),y:mix(875,this.nose.y-21,t)-t*(1-t)*165,r:mix(44,32,t)};
       }
       if(this.phase!=='fly'&&this.phase!=='back')return null;
       const f=this.flight,t=clamp(this.time/f.duration);
-      return {x:mix(f.from.x,f.to.x,t),y:mix(f.from.y,f.to.y,t)-4*f.arch*t*(1-t),r:mix(35,48,this.phase==='fly'?t:1-t)};
+      return {...this.inFlight(t),r:mix(32,48,this.phase==='fly'?t:1-t)};
     }
     step(dt,nose){
       this.nose=nose;
@@ -489,9 +543,9 @@ const Snow=(()=>{
       if(this.phase==='load'&&this.time>=(this.feed?.655:.435)){this.feed=false;this.launch();return 'throw';}
       if(this.phase==='fly'&&this.time>=this.flight.duration){
         const p=this.flight.to;this.grace=.38;
-        if(Math.abs(p.x-this.x)<=this.half*.86+21){
+        if(Math.abs(p.x-this.x)<=this.reach){
           this.score++;this.result='catch';
-          this.flight={from:p,to:{x:-67,y:322},duration:.60,arch:115};
+          this.flight={from:p,to:{x:this.nose.x-27,y:this.nose.y-21},duration:.60,arch:115};
           this.switch('back');return 'catch';
         }
         this.lives--;this.result='miss';this.switch(this.lives?'miss':'over');
@@ -502,31 +556,45 @@ const Snow=(()=>{
       return null;
     }
   }
-  // Identity stays with the cup, even at the midpoint of a swap.
+  // Sample the destination first, then choose a real sequence of swaps.
+  // Returning to the same hat in the two-move tutorial requires a reversal.
+  function shufflePath(start,count,rng){
+    const goal=Math.floor(rng()*3),paths=[];
+    function build(slot,list){
+      if(list.length===count){if(slot===goal)paths.push(list);return}
+      for(const [a,b] of [[0,1],[0,2],[1,2]]){
+        const prev=list.at(-1),moves=slot===a||slot===b;
+        if(!list.length&&!moves)continue;
+        if(prev&&prev[0]===a&&prev[1]===b&&!(count===2&&goal===start))continue;
+        build(slot===a?b:slot===b?a:slot,list.concat([[a,b]]));
+      }
+    }
+    build(start,[]);
+    return paths[Math.floor(rng()*paths.length)];
+  }
+  // Identity stays with the hat, even at the midpoint of a swap.
   class Hats{
     constructor(rng=Math.random){this.rng=rng;this.reset();}
     reset(){
       this.phase='ready';this.level=1;this.time=0;this.moves=[];this.order=[0,1,2];this.chosen=-1;
-      this.hidden=1;this.found=0;this.round=0;this.slot=1;
+      this.hidden=1;this.ruledOut=-1;this.found=0;this.round=0;this.slot=1;
     }
     switch(phase){this.phase=phase;this.time=0;}
     start(){
       if(!['ready','retry','next','won'].includes(this.phase))return false;
       if(this.phase==='won')this.reset();
       this.chosen=-1;this.order=[0,1,2];this.hidden=this.round===0?1:Math.floor(this.rng()*3);
-      this.slot=this.hidden;this.round++;this.moves=[];
-      let token=this.hidden;
-      const count=1+this.level;
-      for(let i=0;i<count;i++){
-        let a=i===0||this.rng()>.36?token:Math.floor(this.rng()*3),b=(a+(this.rng()<.5?1:2))%3;
-        if(i===count-1&&token!==this.hidden&&(a===token&&b===this.hidden||b===token&&a===this.hidden))b=3-a-b;
-        if(i===count-1&&token===this.hidden&&a!==token&&b!==token)a=token;
-        this.moves.push([a,b]);token=token===a?b:token===b?a:token;
-      }
+      this.slot=this.hidden;this.round++;this.ruledOut=-1;
+      this.moves=shufflePath(this.hidden,this.level+1,this.rng);
       this.switch('show');return true;
     }
+    sniff(){
+      if(this.phase!=='pick'||this.ruledOut!==-1)return -1;
+      this.ruledOut=(this.slot+1+Math.floor(2*this.rng()))%3;
+      this.time=0;return this.ruledOut;
+    }
     choice(slot){
-      if(this.phase!=='pick'||![0,1,2].includes(slot))return null;
+      if(this.phase!=='pick'||slot===this.ruledOut||![0,1,2].includes(slot))return null;
       this.chosen=slot;
       const ok=this.order[slot]===this.hidden;
       this.switch(ok?'yes':'no');if(ok)this.found++;
@@ -558,6 +626,8 @@ const Snow=(()=>{
           x=mix(i,i===a?b:a,k);rise=(sign===1?.48:-.27)*Math.sin(k*Math.PI);
           z=sign*Math.sin(k*Math.PI);angle=-.13*sign*Math.sin(k*Math.PI*2);
         }
+      }else if(this.phase==='pick'&&i===this.ruledOut){
+        rise=.66*ease(t/.35);
       }else if(i===this.slot){
         if(this.phase==='ready')rise=.56;
         if(this.phase==='show')rise=.73*ease(t/.255);
@@ -568,12 +638,49 @@ const Snow=(()=>{
       return {x,rise,z,angle};
     }
   }
+  // The three patches are on the chest, the flank and the curl of the tail.
+  // The arrow direction is shared by the on-screen hint and input test.
+  function foliage(rng=Math.random){
+    return [[-128,492,39,41,.20],[88,590,52,60,-.23],[253,777,54,57,.60]].map(([x,y,rx,ry,angle],id)=>{
+      const a=angle+random(-.15,.15,rng);
+      return {id,x:x+random(-rx,rx,rng),y:y+random(-ry,ry,rng),s:48+id*2,
+        a:random(-1.4,1.4,rng),dx:-Math.sin(a),dy:Math.cos(a)};
+    });
+  }
+  // Per-pointer contact state. Jitter, a single tap and moving backwards
+  // do not count. Measure the swept segment, even with sparse touch events.
+  function sweep(leaf,from,to,scale){
+    const dx=to.x-from.x,dy=to.y-from.y,len=Math.hypot(dx,dy);
+    if(!len)return false;
+    const t=clamp(((leaf.x-from.x)*dx+(leaf.y-from.y)*dy)/(len*len));
+    const radius=clamp(23/scale,36,71);
+    if(Math.hypot(from.x+dx*t-leaf.x,from.y+dy*t-leaf.y)>radius){
+      leaf.slide=0;return false;
+    }
+    const along=dx*leaf.dx+dy*leaf.dy;
+    const advance=along/len;
+    leaf.slide=Math.max(0,(leaf.slide||0)+(advance>.4?Math.min(along,2*radius):Math.min(0,along)));
+    return leaf.slide>=clamp(15/scale,24,56);
+  }
   // Echo stays in sync with the visible pose. The player may watch a
   // phrase again and answer at their own speed, even with motion reduced.
   class Echo {
     constructor(rng=Math.random){this.rng=rng;this.reset()}
     reset(){
-      this.pattern=[];this.phase='ready';this.cursor=0;this.elapsed=0;this.active=-1;this.wrong=-1;
+      this.custom=false;this.pattern=[];this.phase='ready';this.cursor=0;this.elapsed=0;this.active=-1;this.wrong=-1;
+    }
+    static valid(seq){
+      return Array.isArray(seq)&&seq.length>=2&&seq.length<=6&&seq.every(i=>[0,1,2].includes(i));
+    }
+    teach(seq=[]){
+      this.reset();this.custom=true;this.phase='teach';
+      this.pattern=Echo.valid(seq)?seq.slice():[];
+    }
+    edit(id){
+      if(!this.custom||this.phase!=='teach')return false;
+      if(id===-1&&this.pattern.length){this.pattern.pop();this.active=-1;return true}
+      if(this.pattern.length>=6||![0,1,2].includes(id))return false;
+      this.pattern.push(id);this.active=id;return true;
     }
     add(){
       const last=this.pattern.at(-1);
@@ -583,7 +690,9 @@ const Snow=(()=>{
       else this.pattern.push(pool[Math.floor(this.rng()*pool.length)]);
     }
     start(){
-      if(!['ready','retry','input','next','won','complete'].includes(this.phase))return false;
+      if(this.custom){
+        if(!['teach','encore'].includes(this.phase)||!Echo.valid(this.pattern))return false;
+      }else if(!['ready','retry','input','next','won','complete'].includes(this.phase))return false;
       if(this.phase==='complete')this.reset();
       if(this.phase==='ready')this.add();
       if(['ready','next','won'].includes(this.phase))this.add();
@@ -596,7 +705,7 @@ const Snow=(()=>{
       if(this.elapsed<.21)return null;
       this.elapsed=0;
       if(this.cursor===this.pattern.length){
-        this.phase='input';this.active=-1;this.cursor=0;return 'input';
+        this.phase=this.custom?'encore':'input';this.active=-1;this.cursor=0;return this.phase;
       }
       this.active=this.pattern[this.cursor++];return 'show';
     }
@@ -612,7 +721,7 @@ const Snow=(()=>{
       return this.phase;
     }
   }
-  return {Actor,Volley,Hats,Echo,clamp,mix,ease,norm,approach,dist,pulse};
+  return {Actor,Volley,Hats,Echo,foliage,sweep,clamp,mix,ease,norm,approach,dist,pulse};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=Snow;
 
@@ -1035,11 +1144,18 @@ const Studio=(()=>{
     const y=b.line+31+lift;
     if(b.phase==='fly'){
       const f=b.flight;const pct=clamp(b.time/f.duration);
-      shade(c,f.to.x,b.line+55,50+39*pct,11+5*pct,.15+.23*pct);
-      if(pct>.3){
-        c.save();c.setLineDash([11,10]);c.lineWidth=3.5;c.strokeStyle='rgba(255,255,255,'+(.83*pct)+')';
-        c.beginPath();c.ellipse(f.to.x,b.line+55,60,13,0,0,TAU);c.stroke();c.restore();
+      const aim=b.landing(),drifting=f.wind&&pct<.47;
+      shade(c,aim,b.line+55,55+39*pct,13+5*pct,.24+.18*pct);
+      c.save();c.lineWidth=4;c.setLineDash([12,9]);
+      c.strokeStyle=drifting?'#963f22':'#fffef2';
+      c.beginPath();c.ellipse(aim,b.line+55,61,14,0,0,TAU);c.stroke();
+      if(drifting){
+        c.setLineDash([]);c.translate(aim,b.line-24);c.scale(Math.sign(f.to.x),1);
+        c.strokeStyle='#994524';c.lineWidth=5;c.lineCap='round';
+        c.beginPath();c.moveTo(-40,0);c.lineTo(40,0);c.lineTo(22,-14);c.moveTo(40,0);c.lineTo(22,14);
+        c.moveTo(-26,13);c.lineTo(6,13);c.stroke();
       }
+      c.restore();
     }
     shade(c,x,y+hand*.226,hand*.67,hand*.089,.46);
     if(ball){
@@ -1048,7 +1164,7 @@ const Studio=(()=>{
         c.save();c.globalAlpha=.8;
         for(let i=1;i<8;i++){
           const a=i/10,f=b.flight,t=clamp((b.time-i*.017)/f.duration);
-          const x=mix(f.from.x,f.to.x,t),y=mix(f.from.y,f.to.y,t)-4*f.arch*t*(1-t);
+          const {x,y}=b.inFlight(t);
           oval(c,x+Math.sin(i*16)*8,y,4*(1-a),4*(1-a),'white');
         }
         c.restore();
@@ -1075,6 +1191,11 @@ const Studio=(()=>{
       const x=at(b.slot),yy=y+width*.18;
       shade(c,x,yy+width*.309,width*.348,width*.067,.45);
       photo(c,art.cone,x,yy,width*.46,-.24);
+    }
+    if(b.phase==='pick'&&b.ruledOut>=0){
+      const x=at(b.ruledOut);
+      c.save();c.globalAlpha=ease(b.time/.38);oval(c,x,y+12,46,39,'#fff9e6e8');
+      c.fillStyle='#765039';c.textAlign='center';c.font='bold 40px serif';c.fillText('空',x,y+25);c.restore();
     }
     for(const a of order){
       const x=at(a.x),dy=a.rise*width*1.08;
@@ -1108,11 +1229,11 @@ const Journal=(()=>{
     ['greet','听见你啦','轻点雪地，唤它靠近','pet','greet',13],
     ['catch','雪中默契','一局接住 3 个雪球','ball','up',16],
     ['find','松果侦探','找出松果，过三关','find','tilt',19],
-    ['comb','一身轻松','梳掉身上的 3 片叶子','comb','relax',16]
+    ['comb','一身轻松','顺毛扫掉 3 片叶子','comb','relax',16]
   ];
   const $=id=>document.getElementById(id);
-  const data={marks:[],best:0,echo:0,plum:false};
-  let saved=true,night=false,changeMode,notify;
+  const data={marks:[],best:0,echo:0,plum:false,trick:[],night:false};
+  let saved=true,changeMode,notify;
   const has=id=>data.marks.includes(id);
   const all=()=>data.marks.length===pages.length;
   const ui=()=>{
@@ -1137,6 +1258,16 @@ const Journal=(()=>{
     if(!Number.isSafeInteger(n)||n<2||n>8||n<=data.echo)return;
     if(n>=4&&data.echo<4)data.plum=true;
     data.echo=n;save();
+  }
+  function learn(seq){
+    if(!Snow.Echo.valid(seq))return;
+    data.trick=seq.slice();save();
+    return saved;
+  }
+  function moon(){
+    $('game').dataset.night=data.night?'yes':'no';
+    $('night').setAttribute('aria-pressed',String(data.night));
+    $('night').setAttribute('aria-label',$('night').title=data.night?'切回白天':'切换到星夜');
   }
   function trophy(){
     const won=data.echo>=4;
@@ -1166,7 +1297,7 @@ const Journal=(()=>{
     if($('book').open)return;
     const list=$('pages');list.replaceChildren();
     $('collection').textContent='已收集 '+data.marks.length+' / 6　·　接雪球最高 '+data.best+' 个'+(saved?'':'　·　本次有效');
-    $('reward').textContent=all()?'六枚足印都齐了。点右上角的月亮，陪它看极光。':'收集全部足印，解锁极光夜。点照片就能去玩。';
+    $('reward').textContent=all()?(data.night?'你们正在看极光。点月亮可以回到白天。':'六枚足印都齐了。点右上角的月亮，陪它看极光。'):'收集全部足印，解锁极光夜。点照片就能去玩。';
     for(const item of pages){
       const [id,title,task,mode]=item,open=has(id);
       const b=document.createElement('button'),label=document.createElement('b'),small=document.createElement('small'),img=new Image();
@@ -1198,8 +1329,10 @@ const Journal=(()=>{
       if(Number.isSafeInteger(v?.best)&&v.best>0)data.best=v.best;
       if(Number.isInteger(v?.echo)&&v.echo>=2&&v.echo<=8)data.echo=v.echo;
       data.plum=data.echo>=4&&v?.plum!==false;
+      if(Snow.Echo.valid(v?.trick))data.trick=v.trick.slice();
+      data.night=all()&&v?.night===true;
     }catch{saved=false}
-    ui();
+    ui();moon();
     $('ribbon').onclick=()=>{
       if(data.echo<4){$('book').close();changeMode('echo');return}
       data.plum=!data.plum;save();trophy();$('book').close();
@@ -1209,9 +1342,7 @@ const Journal=(()=>{
     $('print').addEventListener('close',()=>{$('photo').removeAttribute('src');$('download').removeAttribute('href')});
     $('night').onclick=()=>{
       if(!all())return;
-      night=!night;$('game').dataset.night=night?'yes':'no';
-      $('night').setAttribute('aria-pressed',String(night));
-      $('night').setAttribute('aria-label',$('night').title=night?'切回白天':'切换到星夜');Voice.play('open');
+      data.night=!data.night;moon();save();Voice.play('open');
     };
     for(const el of [$('book'),$('print')])el.addEventListener('click',e=>{
       if(e.target!==el)return;
@@ -1219,7 +1350,7 @@ const Journal=(()=>{
       if(e.clientX<r.left||e.clientY<r.top||e.clientX>r.right||e.clientY>r.bottom)el.close();
     });
   }
-  return {init,award,has,record,remember,get plum(){return data.plum},get echo(){return data.echo},get best(){return data.best},get night(){return night}};
+  return {init,award,has,record,remember,get plum(){return data.plum},get echo(){return data.echo},get best(){return data.best},learn,get trick(){return data.trick.slice()},get night(){return data.night}};
 })();
 
 'use strict';
@@ -1230,9 +1361,46 @@ const Meadow=(()=>{
   const ctx=base.getContext('2d',{alpha:false}),c=top.getContext('2d');
   const fox=new Snow.Actor(SEQUENCE),volley=new Snow.Volley(),hats=new Snow.Hats(),fx=new Studio.Effects();
   const reduce=matchMedia('(prefers-reduced-motion:reduce)');
-  const echo=new Snow.Echo(),echoKeys=Array.from($('echoKeys').children);
+  const challenge=new Snow.Echo(),lesson=new Snow.Echo();
+  let echo=challenge;
+  const echoKeys=Array.from($('echoKeys').children);
   const cues=[['tilt','歪头','tilt'],['paw','举爪','pawNote'],['tip','翘尾','tip']];
   let echoFlash=0,loadEcho=0,echoBusy=false;
+  const invite=$('invite'),extra=$('extra');
+  const requests=[
+    ['comb','comb','comb','帮我梳梳'],
+    ['ball','catch','basket','接个球吧'],
+    ['find','find','cone','找松果吗'],
+    ['echo','echo','plum','一起学吧']
+  ];
+  let asked='',inviteAt=0,lastAsked='',brushKey=-1;
+  function postpone(delay=4.2){
+    invite.hidden=true;asked='';inviteAt=time+delay;
+  }
+  function invitation(){
+    if(mode!=='pet'||job!=='free'||press||time<meetUntil||noseDrop||crystal){
+      invite.hidden=true;return;
+    }
+    if(!asked){
+      if(time<inviteAt||(fox.one&&!fox.one.automatic))return;
+      const remaining=requests.filter(([,stamp])=>stamp==='echo'?Journal.echo<4:!Journal.has(stamp));
+      const pool=remaining.length?remaining:requests;
+      const next=pool[(pool.findIndex(([id])=>id===lastAsked)+1)%pool.length];
+      const [id,,asset,text]=next;
+      asked=lastAsked=id;
+      invite.querySelector('img').src=ART[asset];invite.querySelector('span').textContent=text;
+      invite.setAttribute('aria-label','白狐邀请你'+({comb:'梳毛',ball:'接雪球',find:'找松果',echo:'学动作'})[id]);
+      if(!reduce.matches)play('tilt',.82,.38);
+    }
+    invite.hidden=false;
+    const right=view.landscape?document.querySelector('.dock').getBoundingClientRect().left-7:w-8;
+    const cx=clamp(env.x+env.s*289,invite.offsetWidth/2+8,right-invite.offsetWidth/2);
+    const cy=env.y+env.s*449;
+    invite.style.left=cx+'px';invite.style.top=cy+'px';
+  }
+  function secondary(text,handler){
+    extra.hidden=false;extra.disabled=false;extra.textContent=text;extra.onclick=handler;
+  }
   const modes=['pet','ball','find','echo','comb'],buttons=Array.from(document.querySelectorAll('[data-game]'));
   const mark=$('target'),choices=Array.from($('choices').children);
   const pads={echo:['tilt','paw','tip','greet','pet','listen'],pet:['tilt','pet','paw','blink','greet'],ball:['up','right','left','down','tilt'],find:['down','left','right','paw','tilt'],comb:['shake','pet','relax','tip']};
@@ -1255,19 +1423,29 @@ const Meadow=(()=>{
     game.dataset.phase=mode==='pet'?job:mode==='ball'?volley.phase:mode==='find'?hats.phase:mode==='echo'?echo.phase:leaves.length?'brush':'done';
   }
   function explain(){
+    extra.hidden=$('backToEcho').hidden=true;extra.onclick=null;$('start').disabled=false;
     if(mode==='pet'){
       if(job==='pet')progress('雪野初见','摸摸它的头','从耳朵中间，轻轻往下摸。');
       else if(job==='paw')progress('一起玩吧','跟它击个掌','等它抬起前爪，轻轻碰一下。','',pawUntil>time?'':'伸爪爪',offer);
       else if(job==='greet')progress('它在听呢','叫它过来','点一下雪地，看它凑近你。','','唤它过来',greet);
-      else progress('雪野相伴','它在看着你','从雪地拖一片雪花，放到它鼻尖上。','','再击个掌',offer);
+      else{
+        progress('雪野相伴','它在看着你','从雪地拖一片雪花，放到它鼻尖上。','','再击个掌',offer);
+        if(Journal.trick.length)secondary('看它表演',()=>{
+          changeMode('echo');teach(Journal.trick);startEcho();
+        });
+      }
     }
     if(mode==='ball'){
       const b=volley,playing=!['ready','over'].includes(b.phase);
       const stats='<span>接住 <b>'+b.score+'</b></span><i aria-label="剩余 '+b.lives+' 次">'+'♥'.repeat(b.lives)+'♡'.repeat(3-b.lives)+'</i><em>最高 '+Journal.best+'</em>';
       if(!playing){
         if(b.phase==='over')progress('接雪球','接住了 '+b.score+' 个',b.score>=3?'再快一点，能打破纪录吗？':'跟着雪地的影子，提前把篮子移过去。',stats,'再来一局',startBall);
-        else progress('雪野抛接','接住雪球','左右滑动篮子，接住白狐顶来的球。',stats,'开始接球',startBall);
-      }else progress('雪野抛接',b.score>=3?'好默契！':'接住 3 个雪球','看准落点，把篮子移到白圈下。',stats);
+        else progress('雪野抛接','接住雪球','在雪地上左右滑动，接住 3 个雪球。',stats,'开始接球',startBall);
+      }else{
+        const gust=b.phase==='fly'&&b.flight.wind;
+        progress('雪野抛接',gust?'风把球吹偏啦':b.score>=3?'好默契！':'接住 3 个雪球',
+          gust?'跟着风向走，白圈停稳再接。':'在雪地上左右滑，篮子对准白圈。',stats);
+      }
     }
     if(mode==='find'){
       const b=hats,phase=b.phase,t='第 '+b.level+' 关　·　换位 '+(b.level+1)+' 次';
@@ -1275,19 +1453,21 @@ const Meadow=(()=>{
         ready:['松果藏哪儿','记住松果在哪顶帽子下，跟紧它。','开始找'],
         show:['记住这颗松果','看好它上面的那顶帽子。'],
         cover:['藏好啦','盯紧刚才那顶帽子。'],mix:['别跟丢啦','看清帽子交换的位置。'],
-        pick:['松果在哪儿？','选一顶帽子，也可以按 1、2、3。'],
+        pick:b.ruledOut<0?['松果在哪儿？','点帽子猜一猜，或让白狐帮你闻。']:['这顶是空的','再猜猜，剩下的两顶里是哪一顶？'],
         yes:['找到了！','它也想闻一闻。'],no:['差一点','看，松果藏在这里。'],
         next:['找到了！','下一关，帽子会换位 '+(b.level+1)+' 次。','下一关'],
         retry:['再看仔细点','这关再来一次，前面的成绩保留。','再试一次'],
         won:['三关全找到啦','白狐把这颗松果送给你。','再玩一次']
       }[phase];
-      progress(phase==='won'?'松果侦探':'找松果',info[0],info[1],'<span>'+t+'</span>',info[2],startHats);
+      const ask=phase==='pick'&&b.ruledOut<0;
+      progress(phase==='won'?'松果侦探':'找松果',info[0],info[1],'<span>'+t+'</span>',ask?'帮我闻闻':info[2],ask?sniffHat:startHats);
+      choices.forEach((button,i)=>{button.disabled=phase==='pick'&&i===b.ruledOut});
     }
-    $('echoKeys').hidden=mode!=='echo'||['ready','won','complete','next'].includes(echo.phase);
+    $('echoKeys').hidden=mode!=='echo'||['ready','won','complete','next','encore'].includes(echo.phase);
     if(mode==='echo')explainEcho();
     if(mode==='comb'){
-      if(leaves.length)progress('冬毛护理','梳掉小树叶','用木梳轻扫树叶，帮它理顺冬毛。','<span>已经梳掉 <b>'+combed+'</b> / 3</span>');
-      else progress('冬毛护理','毛茸茸，真干净','还可以自由梳理，或环绕白狐换个角度。','','再梳一次',newLeaves);
+      if(leaves.length)progress('冬毛护理','顺着毛梳一梳',brushKey<0?'按住叶子，顺着箭头往下梳。':'左右键选择叶子，按 ↓ 或空格梳。','<span>已经梳掉 <b>'+combed+'</b> / 3</span>');
+      else progress('冬毛护理','毛茸茸，真干净','试着梳梳耳边、胸口和尾巴。','','再梳一次',newLeaves);
     }
     $('choices').hidden=!(mode==='find'&&hats.phase==='pick');
     layoutDirty=true;
@@ -1308,7 +1488,7 @@ const Meadow=(()=>{
   }
   function changeMode(next,track=''){
     if(!modes.includes(next))return;
-    loadEcho++;echoBusy=false;echoFlash=0;echo.reset();
+    loadEcho++;echoBusy=false;echoFlash=0;echo=challenge;echo.reset();postpone();brushKey=-1;
     resetInput();mode=next;game.dataset.mode=mode;
     for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.game===next));
     $('toast').classList.remove('on');mark.hidden=true;
@@ -1393,18 +1573,19 @@ const Meadow=(()=>{
   }
   function offer(){
     if(mode!=='pet'||time<meetUntil)return;
-    opening=0;job='paw';nextPaw=0;pawUntil=time+3.18;hintAt=time+.45;
+    postpone();opening=0;job='paw';nextPaw=0;pawUntil=time+3.18;hintAt=time+.45;
     play('paw',1,2.15);Voice.play('ear');explain();
   }
   function greet(at={x:202,y:690}){
     if(mode!=='pet'||meetUntil>time)return;
-    opening=nextPaw=pawUntil=0;mark.hidden=true;
+    postpone(5.6);opening=nextPaw=pawUntil=0;mark.hidden=true;
     ripple={...at,since:time};meetUntil=time+2.34;reactAt=time+.05;
     reaction='greet';play('greet');Voice.play('happy');
     if(job==='paw'&&!Journal.has('paw'))nextPaw=time+2.67;
   }
   function pat(p,part){
     if(time<reactAt||meetUntil>time)return;
+    postpone(6.5);
     opening=0;idleAt=time;hintAt=time+3;reactAt=time+.24;
     if(part==='snow'){greet(p);return}
     if(part==='paw'||part==='other'){
@@ -1436,7 +1617,7 @@ const Meadow=(()=>{
   }
   function stepBall(dt){
     const b=volley;
-    if(keyboard)b.steer(b.dest+keyboard*b.travel*2.76*dt);
+    if(keyboard)b.steer(b.dest+keyboard*b.travel*3.35*dt);
     const out=b.step(dt,xy(frame.m.pts[0]));
     if(!out)return;
     if(out==='throw')Voice.play('throw');
@@ -1453,6 +1634,13 @@ const Meadow=(()=>{
   function startHats(){
     if(!hats.start())return;
     Voice.play('open');explain();area.focus({preventScroll:true});
+  }
+  function sniffHat(){
+    if(mode!=='find'||paused())return;
+    const id=hats.sniff();if(id<0)return;
+    const d=Studio.hatLayout(env);
+    play('sniff',1,.17);fx.burst('mist',(id-1)*d.distance,d.y,4);Voice.play('ear');
+    explain();area.focus({preventScroll:true});
   }
   function choose(i){
     if(mode!=='find')return;
@@ -1473,10 +1661,42 @@ const Meadow=(()=>{
   function lightKeys(active,wrong=-1){
     for(const [i,b] of echoKeys.entries()){
       b.dataset.lit=i===active?'yes':i===wrong?'wrong':'no';
-      b.disabled=echo.phase!=='input';
+      b.disabled=!['input','teach'].includes(echo.phase)||echoBusy;
     }
   }
+  function teach(seq=Journal.trick){
+    if(mode!=='echo'||echoBusy)return;
+    echo=lesson;echo.teach(seq);fox.reset();echoFlash=0;explain();area.focus({preventScroll:true});
+  }
+  function leaveLesson(){
+    loadEcho++;echoBusy=false;echo=challenge;echoFlash=0;fox.reset();
+    explain();area.focus({preventScroll:true});
+  }
+  function explainLesson(){
+    const {pattern,active,phase,cursor}=lesson,editing=phase==='teach',watch=phase==='watch';
+    const count=pattern.length;
+    const cells=Array.from({length:6},(_,i)=>{
+      const k=pattern[i],live=i===(watch?cursor-1:editing?count-1:-1);
+      return '<i aria-hidden="true" class="cue'+(k==null?' blank':live?' now':'')+'">'+('头爪尾'[k]||'·')+'</i>';
+    }).join('');
+    const summary='<span class="sr">已编排 '+count+' 步。'+pattern.map(i=>cues[i][1]).join('、')+'</span>';
+    let title=watch?(active<0?'准备好啦':'第 '+cursor+' 步 · '+cues[active][1]):editing?'教它一招':'它学会啦';
+    let tip=watch?'喜欢这一刻，可以点相机留影。':editing?(count===6?'六步排好啦，看看它学得怎样。':'点头、爪或尾，编一组 2 到 6 步的动作。'):'回到摸摸头，也可以请它表演。';
+    if(echoBusy){title='白狐在准备';tip='等它准备好再开始。'}
+    progress('学动作　·　换你教',title,tip,summary+cells,watch||echoBusy?'':editing?'让它表演':'再演一遍',startEcho);
+    $('backToEcho').hidden=false;
+    if(!watch&&!echoBusy){
+      $('start').disabled=count<2;
+      secondary(editing?'撤一步':'重新教',()=>{
+        if(!editing){teach([]);return}
+        if(lesson.edit(-1)){echoFlash=0;explain()}
+      });
+      extra.disabled=editing&&!count;
+    }
+    lightKeys(active);
+  }
   function explainEcho(){
+    if(echo.custom){explainLesson();return}
     const {pattern,phase,cursor,active}=echo;
     const total=pattern.length;
     const label='学动作'+(total?'　·　'+total+' 步':'');
@@ -1503,15 +1723,17 @@ const Meadow=(()=>{
     }
     if(echoBusy){heading='白狐在准备';tip='动作马上就好。';button=''}
     progress(label,heading,tip,total?beats:'<span>'+(Journal.echo?'最佳 '+Journal.echo+' 步':'跟对 4 步，解锁雪梅花饰')+'</span>',button,startEcho);
+    if(!echoBusy&&['ready','complete','won'].includes(phase))secondary(Journal.trick.length?'我的动作':'教它动作',()=>teach());
     lightKeys(active,echo.wrong);
   }
   async function startEcho(){
-    if(mode!=='echo'||echoBusy||echo.phase==='watch')return;
+    if(mode!=='echo'||echoBusy||echo.phase==='watch'||(echo.custom&&!Snow.Echo.valid(echo.pattern)))return;
     // Never advance the demonstration on a failed or stale download.
     area.focus({preventScroll:true});
     const token=++loadEcho;
     echoBusy=true;explain();
-    const loaded=await Promise.all(cues.map(cue=>FoxAtlas.load(cue[0])));
+    const needed=echo.custom?[...new Set(echo.pattern)]:[0,1,2];
+    const loaded=await Promise.all(needed.map(i=>FoxAtlas.load(cues[i][0])));
     if(token!==loadEcho)return;
     echoBusy=false;
     if(!loaded.every(Boolean)){
@@ -1522,6 +1744,12 @@ const Meadow=(()=>{
   }
   function echoChoice(i){
     if(mode!=='echo'||paused()||echoBusy)return;
+    if(echo.custom){
+      if(echo.phase!=='teach')return;
+      if(!echo.edit(i)){message('已经有六步啦，可以撤一步重选。');return}
+      const pt=echoPoint(i);fx.burst('star',pt.x,pt.y,6);
+      echoFlash=time+.36;play(cues[i][0],.83,.12);Voice.play(cues[i][2]);explain();return;
+    }
     const outcome=echo.choose(i);if(!outcome)return;
     echoFlash=0;
     const point=echoPoint(i);
@@ -1546,8 +1774,9 @@ const Meadow=(()=>{
     return [brow(frame.m),paw(frame.m),{x:277,y:773}][i];
   }
   function newLeaves(){
-    combed=0;shakeStart=-1;flown=[];
-    leaves=[{x:-128,y:481,s:45,a:-.74},{x:106,y:584,s:47,a:.53},{x:259,y:815,s:52,a:1.14}];
+    combed=0;shakeStart=-1;flown=[];brushKey=-1;
+    leaves=Snow.foliage();
+    fox.reset();
     explain();
   }
   function brush(p,from){
@@ -1555,8 +1784,7 @@ const Meadow=(()=>{
     if(d<3)return;
     let popped=false;
     leaves=leaves.filter(l=>{
-      const t=clamp(((l.x-from.x)*dx+(l.y-from.y)*dy)/(d*d));
-      if(dist({x:from.x+dx*t,y:from.y+dy*t},l)>Math.max(45,22/env.s))return true;
+      if(!Snow.sweep(l,from,p,env.s))return true;
       flown.push({...l,since:time,v:clamp(dx/d,-1,1)*128+(l.x>0?95:-95)});
       fx.burst('star',l.x,l.y,7);popped=true;combed++;return false;
     });
@@ -1569,13 +1797,39 @@ const Meadow=(()=>{
       else{play('shake');Voice.play('shake');shakeStart=time;Journal.award('comb')}
       explain();
     }else if(!leaves.length&&time-shakeStart>2.05&&hit(p,frame.m)!=='snow'&&time>reactAt){
-      reactAt=time+1.28;play(p.y>719&&p.x>113?'tip':'pet',.94,.33);
+      reactAt=time+1.12;
+      const part=hit(p,frame.m);
+      const response={ear:'listen',nose:'sniff',head:'pet',paw:'paw',other:'paw',tail:'tip',chest:'relax'};
+      play(response[part]||'pet',.94,.33);
+      fx.burst('heart',p.x,p.y-18,4);
     }
+  }
+  function brushByKey(dir){
+    if(!leaves.length)return;
+    const selected=leaves.find(l=>l.id===brushKey);
+    if(dir||!selected){
+      if(!dir&&!selected){message('用左右键选择叶子，再按 ↓ 梳毛。');return}
+      const pos=selected?leaves.indexOf(selected):(dir<0?0:-1);
+      brushKey=leaves[(pos+(dir||1)+leaves.length)%leaves.length].id;
+      showComb=false;explain();return;
+    }
+    const {x,y,dx,dy}=selected;
+    brush({x:x+dx*46,y:y+dy*46},{x:x-dx*46,y:y-dy*46});
   }
   function drawBrush(){
     const a=FoxAtlas.sprites;
     for(const l of leaves){
-      const tilt=l.a+.046*Math.sin(time*2.6+l.x);
+      const tilt=l.a+(reduce.matches?0:.046*Math.sin(time*2.6+l.x));
+      c.save();c.translate(l.x,l.y);c.rotate(Math.atan2(-l.dx,l.dy));
+      const size=clamp(1/env.s,1.15,2.8);c.scale(size,size);
+      if(l.id===brushKey||l.slide>0){
+        c.strokeStyle='#964229';c.lineWidth=2.5;c.beginPath();c.arc(0,0,16,0,Math.PI*2);c.stroke();
+      }
+      const shift=reduce.matches?0:1.4*Math.sin(3.5*time+l.id);
+      c.translate(0,shift);c.lineJoin=c.lineCap='round';
+      c.beginPath();c.moveTo(0,14);c.lineTo(0,32);c.moveTo(-6,26);c.lineTo(0,32);c.lineTo(6,26);
+      c.lineWidth=5;c.strokeStyle='#fffdf2df';c.stroke();
+      c.lineWidth=2.4;c.strokeStyle='#79512d';c.stroke();c.restore();
       Studio.shade(c,l.x+5,l.y+6,l.s*.7,l.s*.71,.41);
       Studio.photo(c,a.leaf,l.x,l.y,l.s,tilt);
     }
@@ -1590,7 +1844,8 @@ const Meadow=(()=>{
     }
     if(showComb&&pointer){
       const x=pointer.x,y=pointer.y;
-      Studio.photo(c,a.comb,x+39,y-28,178,-.16);
+      const lift=press?.touch?Math.max(33,32/env.s):28;
+      Studio.photo(c,a.comb,x+39,y-lift,178,-.16);
     }
   }
   let crystal=null,nextFlake=4.6,noseDrop=false;
@@ -1693,7 +1948,7 @@ const Meadow=(()=>{
         look=press?.leading?flakePoint(pointer):pointer;
         if(!press||press.leading)goal=handGoal(look);
         nextAuto=time+2.8;nextFlake=time+4.5;crystal=null;
-      }else if(drift()){
+      }else if(!asked&&drift()){
         look=crystal;goal=handGoal(look);nextAuto=time+2.3;
       }else if(!reduce.matches){
         if(time>nextAuto&&!fox.one){
@@ -1726,6 +1981,9 @@ const Meadow=(()=>{
       const step=echo.step(dt,!!fox.one);
       if(step==='show'){
         const cue=cues[echo.active];play(cue[0],1,.22);Voice.play(cue[2]);explain();
+      }else if(step==='encore'){
+        const stored=Journal.learn(echo.pattern);
+        Voice.play('found');explain();message(stored?'它记住了你教的动作':'它学会了 · 本次有效');
       }else if(step==='input'){
         Voice.play('open');explain();
       }
@@ -1803,7 +2061,7 @@ const Meadow=(()=>{
     if(mode==='ball')Studio.volley(c,volley,env);
     if(mode==='find')Studio.hats(c,hats,env);
     if(mode==='comb')drawBrush();
-    fx.draw(c,dt,env,reduce.matches);guide();
+    fx.draw(c,dt,env,reduce.matches);guide();invitation();
   }
   function tick(now){
     const dt=last?Math.min((now-last)/1000,.069):0;last=now;
@@ -1831,11 +2089,16 @@ const Meadow=(()=>{
     if(!ready||!e.isPrimary||e.button!==0||paused())return;
     e.preventDefault();area.focus({preventScroll:true});area.setPointerCapture(e.pointerId);
     noseDrop=false;
+    if(mode==='pet')postpone(6.5);
+    if(mode==='comb'){
+      if(brushKey!==-1){brushKey=-1;explain()}
+      for(const leaf of leaves)leaf.slide=0;
+    }
     const p=point(e),part=hit(p,frame.m);
     press={id:e.pointerId,from:p,old:p,part,did:false,leading:false,touch:e.pointerType==='touch'};
     if(mode==='pet'&&crystal&&dist(p,crystal)*env.s<30){
-      crystal=null;nextFlake=time+6;press.did=true;
-      fx.burst('star',p.x,p.y,11);play('sniff');Voice.play('ear');return;
+      crystal=null;nextFlake=time+6;press.did=press.leading=true;
+      fx.burst('star',p.x,p.y,8);FoxAtlas.warm('sniff');Voice.play('ear');return;
     }
     if(hintHit(e)){
       if(job==='greet')greet({x:Math.min(516,env.right-90),y:413});
@@ -1849,7 +2112,7 @@ const Meadow=(()=>{
       if(volley.phase==='ready')startBall();
       volley.steer(p.x);
     }
-    if(mode==='echo'&&echo.phase==='input'){
+    if(mode==='echo'&&['input','teach'].includes(echo.phase)){
       const id=['head','ear','nose'].includes(part)?0:['paw','other'].includes(part)?1:part==='tail'?2:-1;
       if(id>=0)echoChoice(id);
     }
@@ -1863,6 +2126,11 @@ const Meadow=(()=>{
     if(mode==='pet')area.style.cursor=hit(p,frame.m)==='snow'?'pointer':press?'grabbing':'grab';
     if(mode==='comb')area.style.cursor='none';
     if(!press||e.pointerId!==press.id)return;
+    if(mode==='pet'&&['ear','nose'].includes(press.part)&&dist(press.from,p)*env.s>=9&&hit(p,frame.m)==='head'){
+      // A stroke that starts at an ear or the muzzle may continue to the brow.
+      press.part='head';press.old=p;
+      reactAt=time;pat(p,'head');
+    }
     if(mode==='pet'&&press.part==='head'&&dist(press.old,p)*env.s>10&&hit(p,frame.m)==='head'){
       if(time>=reactAt&&time>=meetUntil){
         play('pet',1,.46);Voice.play('pet');fx.burst('heart',p.x,p.y-20,3);
@@ -1882,10 +2150,16 @@ const Meadow=(()=>{
     if(e.type==='pointerup'){
       const p=point(e);
       if(mode==='pet'&&press.leading&&byNose(p))catchFlake();
+      else if(mode==='pet'&&press.leading&&dist(p,press.from)*env.s<9)play('sniff');
       else if(mode==='pet'&&!press.did&&dist(p,press.from)*env.s<14)pat(p,press.part);
-      if(mode==='comb'&&!press.did)brush({x:p.x+7,y:p.y+22},{x:p.x-7,y:p.y-22});
+      if(mode==='comb'){
+        // A fast flick may have an up position but no last pointermove.
+        if(dist(p,press.old)>=3)brush(p,press.old);
+        if(leaves.length&&!press.did&&dist(p,press.from)*env.s<9)message('按住树叶，顺着箭头往下梳。');
+      }
       if(mode==='ball')volley.steer(p.x);
     }
+    if(mode==='comb')for(const leaf of leaves)leaf.slide=0;
     press=null;
     if(e.pointerType!=='mouse'){showComb=false;seenAt=time-.82}
     if(area.hasPointerCapture(e.pointerId))area.releasePointerCapture(e.pointerId);
@@ -1900,14 +2174,13 @@ const Meadow=(()=>{
     }else if(mode==='ball')startBall();
     else if(mode==='find')startHats();
     else if(mode==='echo')startEcho();
-    else if(leaves.length){
-      const l=leaves[0];brush({x:l.x+11,y:l.y+39},{x:l.x-11,y:l.y-39});
-    }else newLeaves();
+    else if(leaves.length)brushByKey(0);
+    else newLeaves();
   }
   function keys(e){
     if(!ready||paused()||e.altKey||e.ctrlKey||e.metaKey)return;
     if(e.key==='Escape'){changeMode('pet');area.focus({preventScroll:true});return}
-    if(mode==='echo'&&echo.phase==='input'&&['1','2','3'].includes(e.key)){
+    if(mode==='echo'&&['input','teach'].includes(echo.phase)&&['1','2','3'].includes(e.key)){
       e.preventDefault();if(!e.repeat)echoChoice(Number(e.key)-1);return;
     }
     if(mode==='find'&&hats.phase==='pick'&&['1','2','3'].includes(e.key)){e.preventDefault();choose(Number(e.key)-1);return}
@@ -1915,7 +2188,9 @@ const Meadow=(()=>{
     const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
     if(dir){
       e.preventDefault();
-      if(mode==='ball'){
+      if(mode==='comb'&&leaves.length){
+        if(!e.repeat)brushByKey(dir[0]|| (e.key==='ArrowUp'?-1:0));
+      }else if(mode==='ball'){
         keyboard=dir[0];if(!e.repeat)volley.steer(volley.dest+keyboard*volley.travel*.32);
       }else{
         pointer={x:-62+dir[0]*454,y:306+dir[1]*402};seenAt=time;
@@ -1927,28 +2202,39 @@ const Meadow=(()=>{
     resetInput();last=0;Voice.pause(document.hidden);
   }
   function connect(){
+    function touchTap(b,select){
+      // After a swipe, Android browsers can deliver touchend without a click.
+      // Only commit a tap if it ends in the same control. A handled touchend
+      // cancels the synthetic click so repeated cues are counted exactly once.
+      let down=null;
+      b.addEventListener('touchstart',e=>{
+        const t=e.touches[0];
+        down=e.touches.length===1?{id:t.identifier,x:t.clientX,y:t.clientY}:null;
+      },{passive:true});
+      b.addEventListener('touchcancel',()=>{down=null});
+      b.addEventListener('touchend',e=>{
+        const from=down,t=e.changedTouches[0];down=null;
+        if(!e.cancelable||!from||e.touches.length||!t||from.id!==t.identifier||b.disabled||b.hidden)return;
+        if(Math.hypot(t.clientX-from.x,t.clientY-from.y)>14||!b.contains(document.elementFromPoint(t.clientX,t.clientY)))return;
+        e.preventDefault();select();
+      },{passive:false});
+    }
     for(const b of buttons){
-      // Some mobile browsers consume the synthetic click just after a fast
-      // swipe. Trigger the tab on an in-bounds tap. The later click is
-      // idempotent because both paths check the selected mode.
-      let down;
       const select=()=>{
         if(mode!==b.dataset.game){changeMode(b.dataset.game);Voice.play('paw')}
       };
-      b.addEventListener('pointerdown',e=>{
-        if(e.isPrimary&&e.pointerType==='touch')down={id:e.pointerId,x:e.clientX,y:e.clientY};
-      });
-      b.addEventListener('pointercancel',()=>{down=null});
-      b.addEventListener('pointerup',e=>{
-        const from=down;down=null;
-        if(!from||from.id!==e.pointerId||Math.hypot(e.clientX-from.x,e.clientY-from.y)>14)return;
-        if(b.contains(document.elementFromPoint(e.clientX,e.clientY)))select();
-      });
+      touchTap(b,select);
       b.addEventListener('click',()=>{
         select();if(b.matches(':focus-visible'))area.focus({preventScroll:true});
       });
     }
+    for(const b of [$('start'),extra,$('backToEcho'),invite,...choices,...echoKeys])touchTap(b,()=>b.click());
     $('start').onclick=()=>{if(action)action()};
+    $('backToEcho').onclick=leaveLesson;
+    invite.onclick=()=>{
+      if(!asked||invite.hidden||paused()||mode!=='pet'||job!=='free')return;
+      const modeId=asked;changeMode(modeId);Voice.play('paw');area.focus({preventScroll:true});
+    };
     choices.forEach((b,i)=>b.onclick=()=>choose(i));
     echoKeys.forEach((b,i)=>b.onclick=()=>echoChoice(i));
     $('audio').onclick=async()=>{
@@ -1985,9 +2271,10 @@ const Meadow=(()=>{
   });
   return {get status(){
     return {mode,job,time,pose:frame?.name,k:frame?.k,phase:game.dataset.phase,env,focus,marks:frame?.m?.pts,
-      hand:frame&&paw(frame.m),brow:frame&&brow(frame.m),leaves:leaves.map(({x,y})=>({x,y})),
+      hand:frame&&paw(frame.m),brow:frame&&brow(frame.m),leaves:leaves.map(({x,y,dx,dy})=>({x,y,dx,dy})),
       count:FoxAtlas.count,noseDrop,crystal:crystal&&{x:crystal.x,y:crystal.y},paused:paused(),score:volley.score,lives:volley.lives,basket:volley.x,line:volley.line,
-      ball:volley.ball(),landing:volley.flight?.to,level:hats.level,hat:env&&Studio.hatLayout(env)};
+      ball:volley.ball(),landing:volley.flight?.to,gust:volley.phase==='fly'&&volley.flight.wind,
+      aim:volley.phase==='fly'?volley.landing():null,level:hats.level,hat:env&&Studio.hatLayout(env)};
   }};
 })();
 
