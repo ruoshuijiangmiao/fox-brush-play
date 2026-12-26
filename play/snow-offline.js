@@ -2,8 +2,8 @@
 // This worker owns only the interactive URL, three exact scripts and the
 // first optional motion clip. All gesture requests remain cancellable by
 // their original caller. Never route the home page or the legacy panorama.
-const FILES={"":"100ba36a83d5a101d6493e5ede01dc9f2d8ec64a42a9f6e812ab76050f7b74c4","snow-game-8828e256b006.js":"8828e256b0064b4185f9da7365bbeaae2d13402a686f22e6346d3671e44d710d","fox-three-r180-a9249cb309.js":"a9249cb3090f6bbff6dbd7bffcc76e5f4dec03fbbef03dde9db19b8ff1d3a1e9","snow-views-e62bce096363.js":"e62bce0963630cc32447de857ce4f36073efcca84f25d2bc2cb0c89f4c2657f3","snow/hello-6ea93fa1adcb.bin":"6ea93fa1adcb33bcb959eb8a016b7634298f45ecb57d17be7f7d13bdc4eec5b5"};
-const OFFLINE_HEAD="<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"fox-version\" content=\"22\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"theme-color\" content=\"#e3edf2\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; connect-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; base-uri 'none';\">\n<title>雪听 · 白狐梳毛室</title>\n<link rel=\"canonical\" href=\"https://ruoshuijiangmiao.github.io/fox-brush-play/play/\">\n<meta name=\"description\" content=\"伸手摸摸小白狐，等它抬爪击掌。接雪球、找松果、学动作、梳梳毛，集齐六枚足印，一起看极光。\">\n<meta property=\"og:title\" content=\"雪听 · 白狐梳毛室\">\n<meta property=\"og:type\" content=\"website\"><meta property=\"og:locale\" content=\"zh_CN\">\n<meta property=\"og:url\" content=\"https://ruoshuijiangmiao.github.io/fox-brush-play/play/\">\n<meta property=\"og:description\" content=\"摸摸头，等小白狐伸爪击掌。五种雪地小游戏，点开就能玩。\">\n<meta property=\"og:image\" content=\"https://ruoshuijiangmiao.github.io/fox-brush-play/play/cover.jpg\">\n<meta property=\"og:image:width\" content=\"1200\"><meta property=\"og:image:height\" content=\"630\">\n<meta property=\"og:image:alt\" content=\"雪野里歪着头的白狐\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n<link rel=\"icon\" href=\"data:,\"><link rel=\"apple-touch-icon\" href=\"./icon.png\">\n";
+const FILES={"":"cfa93ba33ea45484296c8a8713d3cf0fa750e79a8bd378f03710233d75aee6c3","snow-game-d2367a4c7068.js":"d2367a4c70687c8433aac6cde5c16dc72a410c6c09fe86b91a1b1d50131fdbc7","fox-three-r180-813d638897.js":"813d638897d54e3f338a87d4c80cbd9d2c22f2a36c956ecf7d5bd432ca61cfd6","snow-views-6bc41c422c9d.js":"6bc41c422c9d300685d1681d50c475b6542dd1bfc16b52c2f7c4fd2116949daa","snow/flow-tilt-fe78cec8d3dc.bin":"fe78cec8d3dc5aa79dbdc1182885dfb787e6360b57f600941884c07a442c2983"};
+const OFFLINE_HEAD="<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"fox-version\" content=\"23\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"theme-color\" content=\"#e3edf2\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; connect-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; base-uri 'none';\">\n<title>雪听 · 白狐梳毛室</title>\n<link rel=\"canonical\" href=\"https://ruoshuijiangmiao.github.io/fox-brush-play/play/\">\n<meta name=\"description\" content=\"伸手摸摸小白狐，等它抬爪击掌。接雪球、找松果、学动作、梳梳毛，集齐六枚足印，一起看极光。\">\n<meta property=\"og:title\" content=\"雪听 · 白狐梳毛室\">\n<meta property=\"og:type\" content=\"website\"><meta property=\"og:locale\" content=\"zh_CN\">\n<meta property=\"og:url\" content=\"https://ruoshuijiangmiao.github.io/fox-brush-play/play/\">\n<meta property=\"og:description\" content=\"摸摸头，等小白狐伸爪击掌。五种雪地小游戏，点开就能玩。\">\n<meta property=\"og:image\" content=\"https://ruoshuijiangmiao.github.io/fox-brush-play/play/cover.jpg\">\n<meta property=\"og:image:width\" content=\"1200\"><meta property=\"og:image:height\" content=\"630\">\n<meta property=\"og:image:alt\" content=\"雪野里歪着头的白狐\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n<link rel=\"icon\" href=\"data:,\"><link rel=\"apple-touch-icon\" href=\"./icon.png\">\n";
 const startOfGame='<style id="snow-layout">';
 const base=new URL('./',self.location.href).href;
 const prefix='xue-ting:'+new URL(base).pathname+':';
@@ -18,13 +18,15 @@ async function remember(cache,key,response){
     // delivered game only. Response-specific header markup must not be
     // saved between visits. Verify the entire result, not a partial hash.
     const doc=new TextDecoder().decode(data),at=doc.indexOf(startOfGame);
-    if(at<0||!doc.slice(0,at).includes('<meta name="fox-version" content="22">'))return false;
+    if(at<0||!doc.slice(0,at).includes('<meta name="fox-version" content="23">'))return false;
     data=new TextEncoder().encode(OFFLINE_HEAD+doc.slice(at));
   }
   const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',data));
   const hex=Array.from(digest,x=>x.toString(16).padStart(2,'0')).join('');
   if(hex!==FILES[key])return false;
-  const verified=key?response:new Response(data,{headers:{'Content-Type':'text/html; charset=utf-8'}});
+  const verified=key?response:new Response(data,{headers:{
+    'Content-Type':'text/html; charset=utf-8','X-Snow-Verified':String(Date.now())
+  }});
   await cache.put(address(key),verified);
   return true;
 }
@@ -40,8 +42,8 @@ async function complete(cache){
 }
 async function install(){
   const cache=await caches.open(store);
-  // Use the bytes already delivered to this browser. Installing an offline
-  // copy on a metered connection never fetches a second copy of the game.
+  // First try every already delivered copy. A fresh installation never
+  // re-fetches a missing picture or program in the background.
   const older=(await caches.keys()).filter(n=>n!==store&&n.startsWith(prefix));
   await Promise.all(Object.keys(FILES).map(async key=>{
     // The previous worker may have served a matching immutable file without
@@ -64,6 +66,31 @@ async function install(){
     }catch{}
   }));
   const game=Object.keys(FILES).find(k=>k.startsWith('snow-game-'));
+  if(self.registration.active&&game&&older.length&&!await cache.match(address(game))){
+    // The previous worker can win a slow navigation with its old page.
+    // In that case no client asks for the new hashed program. Advance
+    // only from an installed copy of this game and a verified new page.
+    let prior=false;
+    for(const name of older){
+      if(await caches.match(base,{cacheName:name})){prior=true;break}
+    }
+    if(prior){
+      const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),30000);
+      const obtain=async key=>{
+        if(await cache.match(address(key)))return true;
+        try{
+          return await remember(cache,key,await fetch(address(key),{
+            mode:'same-origin',redirect:'error',cache:key?'force-cache':'no-cache',signal:ctrl.signal
+          }));
+        }catch{return false}
+      };
+      try{
+        if(await obtain('')){
+          await Promise.all(Object.keys(FILES).filter(k=>k.endsWith('.js')).map(obtain));
+        }
+      }finally{clearTimeout(timer)}
+    }
+  }
   if(game&&!await cache.match(address(game)))await cache.delete(base);
   if(self.registration.active&&(!await complete(cache))){
     // A partial rollout must not displace an older, complete offline game.
@@ -112,7 +139,12 @@ async function respond(e,key){
   }).catch(err=>{if(cached)return cached;throw err});
   if(!cached||key)return update;
   let timer;
-  const grace=new Promise(resolve=>{timer=setTimeout(()=>resolve(cached),620)});
+  // Keep an online check on every visit. A recently verified copy can
+  // start promptly on a second scan while its new response is in flight.
+  // Older installs still get the full window to notice a deployment.
+  const age=Date.now()-Number(cached.headers.get('X-Snow-Verified'));
+  const wait=age>=0&&age<600000&&req.cache!=='reload'?175:620;
+  const grace=new Promise(resolve=>{timer=setTimeout(()=>resolve(cached),wait)});
   e.waitUntil(update.then(()=>{},()=>{}));
   return Promise.race([update,grace]).finally(()=>clearTimeout(timer));
 }
