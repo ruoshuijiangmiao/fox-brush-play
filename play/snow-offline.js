@@ -2,7 +2,7 @@
 // This worker owns only the interactive URL, three exact scripts and the
 // first optional motion clip. All gesture requests remain cancellable by
 // their original caller. Never route the home page or the legacy panorama.
-const FILES={"":"cfa93ba33ea45484296c8a8713d3cf0fa750e79a8bd378f03710233d75aee6c3","snow-game-d2367a4c7068.js":"d2367a4c70687c8433aac6cde5c16dc72a410c6c09fe86b91a1b1d50131fdbc7","fox-three-r180-813d638897.js":"813d638897d54e3f338a87d4c80cbd9d2c22f2a36c956ecf7d5bd432ca61cfd6","snow-views-6bc41c422c9d.js":"6bc41c422c9d300685d1681d50c475b6542dd1bfc16b52c2f7c4fd2116949daa","snow/flow-tilt-fe78cec8d3dc.bin":"fe78cec8d3dc5aa79dbdc1182885dfb787e6360b57f600941884c07a442c2983"};
+const FILES={"":"7b379dfa8a4c5a2d2b30282eb3a7b827b9706ef431c8b772d8c7a5246c25c219","snow-game-d2367a4c7068.js":"d2367a4c70687c8433aac6cde5c16dc72a410c6c09fe86b91a1b1d50131fdbc7","fox-three-r180-813d638897.js":"813d638897d54e3f338a87d4c80cbd9d2c22f2a36c956ecf7d5bd432ca61cfd6","snow-views-6bc41c422c9d.js":"6bc41c422c9d300685d1681d50c475b6542dd1bfc16b52c2f7c4fd2116949daa","snow/flow-tilt-fe78cec8d3dc.bin":"fe78cec8d3dc5aa79dbdc1182885dfb787e6360b57f600941884c07a442c2983"};
 const OFFLINE_HEAD="<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"fox-version\" content=\"23\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"theme-color\" content=\"#e3edf2\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; connect-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; base-uri 'none';\">\n<title>雪听 · 白狐梳毛室</title>\n<link rel=\"canonical\" href=\"https://ruoshuijiangmiao.github.io/fox-brush-play/play/\">\n<meta name=\"description\" content=\"伸手摸摸小白狐，等它抬爪击掌。接雪球、找松果、学动作、梳梳毛，集齐六枚足印，一起看极光。\">\n<meta property=\"og:title\" content=\"雪听 · 白狐梳毛室\">\n<meta property=\"og:type\" content=\"website\"><meta property=\"og:locale\" content=\"zh_CN\">\n<meta property=\"og:url\" content=\"https://ruoshuijiangmiao.github.io/fox-brush-play/play/\">\n<meta property=\"og:description\" content=\"摸摸头，等小白狐伸爪击掌。五种雪地小游戏，点开就能玩。\">\n<meta property=\"og:image\" content=\"https://ruoshuijiangmiao.github.io/fox-brush-play/play/cover.jpg\">\n<meta property=\"og:image:width\" content=\"1200\"><meta property=\"og:image:height\" content=\"630\">\n<meta property=\"og:image:alt\" content=\"雪野里歪着头的白狐\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n<link rel=\"icon\" href=\"data:,\"><link rel=\"apple-touch-icon\" href=\"./icon.png\">\n";
 const startOfGame='<style id="snow-layout">';
 const base=new URL('./',self.location.href).href;
@@ -66,7 +66,7 @@ async function install(){
     }catch{}
   }));
   const game=Object.keys(FILES).find(k=>k.startsWith('snow-game-'));
-  if(self.registration.active&&game&&older.length&&!await cache.match(address(game))){
+  if(self.registration.active&&game&&older.length&&!await complete(cache)){
     // The previous worker can win a slow navigation with its old page.
     // In that case no client asks for the new hashed program. Advance
     // only from an installed copy of this game and a verified new page.
