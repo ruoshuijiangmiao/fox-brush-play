@@ -1,154 +1,100 @@
 'use strict';
-// This worker owns only the interactive URL, three exact scripts and the
-// first optional motion clip. All gesture requests remain cancellable by
-// their original caller. Never route the home page or the legacy panorama.
-const FILES={"":"7b379dfa8a4c5a2d2b30282eb3a7b827b9706ef431c8b772d8c7a5246c25c219","snow-game-d2367a4c7068.js":"d2367a4c70687c8433aac6cde5c16dc72a410c6c09fe86b91a1b1d50131fdbc7","fox-three-r180-813d638897.js":"813d638897d54e3f338a87d4c80cbd9d2c22f2a36c956ecf7d5bd432ca61cfd6","snow-views-6bc41c422c9d.js":"6bc41c422c9d300685d1681d50c475b6542dd1bfc16b52c2f7c4fd2116949daa","snow/flow-tilt-fe78cec8d3dc.bin":"fe78cec8d3dc5aa79dbdc1182885dfb787e6360b57f600941884c07a442c2983"};
-const OFFLINE_HEAD="<!doctype html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"fox-version\" content=\"23\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"theme-color\" content=\"#e3edf2\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; connect-src 'self'; worker-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src blob: data:; base-uri 'none';\">\n<title>雪听 · 白狐梳毛室</title>\n<link rel=\"canonical\" href=\"https://ruoshuijiangmiao.github.io/fox-brush-play/play/\">\n<meta name=\"description\" content=\"伸手摸摸小白狐，等它抬爪击掌。接雪球、找松果、学动作、梳梳毛，集齐六枚足印，一起看极光。\">\n<meta property=\"og:title\" content=\"雪听 · 白狐梳毛室\">\n<meta property=\"og:type\" content=\"website\"><meta property=\"og:locale\" content=\"zh_CN\">\n<meta property=\"og:url\" content=\"https://ruoshuijiangmiao.github.io/fox-brush-play/play/\">\n<meta property=\"og:description\" content=\"摸摸头，等小白狐伸爪击掌。五种雪地小游戏，点开就能玩。\">\n<meta property=\"og:image\" content=\"https://ruoshuijiangmiao.github.io/fox-brush-play/play/cover.jpg\">\n<meta property=\"og:image:width\" content=\"1200\"><meta property=\"og:image:height\" content=\"630\">\n<meta property=\"og:image:alt\" content=\"雪野里歪着头的白狐\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n<link rel=\"icon\" href=\"data:,\"><link rel=\"apple-touch-icon\" href=\"./icon.png\">\n";
-const startOfGame='<style id="snow-layout">';
-const base=new URL('./',self.location.href).href;
-const prefix='xue-ting:'+new URL(base).pathname+':';
-const store=prefix+FILES[''].slice(0,20);
-const address=key=>base+key;
+// Only the interactive URL is in scope. Retain verified immutable assets
+// across UI updates. Never cache external requests or download all poses.
+const files={"fur/three-e507b2868105d6.js":"e507b2868105d6101472c3ea213aa0d3f8bf20ea7452d13db1d6634c8c7f75ca","fur/ring-snow-0-ed5a52e9cd40a3.bin":"ed5a52e9cd40a3b937942052ffb1d3260d5bae0effd81c62f017419ea194caa2","fur/ring-snow-1-1710e8c0552e2a.bin":"1710e8c0552e2a368deebc8d6bc8c5c0c0d27b60984ff752c8f3f61144f8f7da","fur/ring-orbit-0-e7b308b7968e69.bin":"e7b308b7968e690af79569f9314a161c008ee1338d6610c31993ffd869a5d3a9","fur/ring-orbit-1-646b3dd5a4f799.bin":"646b3dd5a4f7997a811f99fd756ae667e153a8394543b73206f4b9ea16ab807f","fur/pose-s00-0-35665e64d6fee8.bin":"35665e64d6fee8799a20fa0428070e4e7def908e0aa3abec359202e4d7f9389c","fur/movie-s00-0-d8a0c2a6d1ad25.mp4":"d8a0c2a6d1ad2522219ecf87f5dc6b9e49e8062aa413e67c7fd40ce2af605ebc","fur/pose-s00-1-1ddeebebe5876f.bin":"1ddeebebe5876f0ecdbcfe9ee121cd1b9fe15c02328edd21edaa200dc6af1cc8","fur/movie-s00-1-0be7de5e016106.mp4":"0be7de5e0161060dec944166d565a179c9ae9d1cd6c40423bd6a4f4939039821","fur/pose-s01-0-c2793a610c7ce7.bin":"c2793a610c7ce74e3b9c6bcb96b1a8721ce1d89569987b49118e3458b0996376","fur/movie-s01-0-a697dcb23fbc0e.mp4":"a697dcb23fbc0ecec297ffa32c021b74127f742f9035481b52f3f021ed9a9c48","fur/pose-s01-1-e5550981a65724.bin":"e5550981a65724354ffac6ede374f90eade429c616d308f8b013577969f1c6bb","fur/movie-s01-1-cab585875713ac.mp4":"cab585875713ac25a6ccf6d3ba83618ac67421d2931d6129ce56b0a19fdd72cc","fur/pose-s02-0-5b8bedce6ac772.bin":"5b8bedce6ac772d535273a1d39073acb79517d13c8672a595ee039ed5a3a8fd6","fur/movie-s02-0-925f756347813c.mp4":"925f756347813c87455b8d6263449867ee58e5d6bf562218c4a06c50a9abefd7","fur/pose-s02-1-5db417c451322b.bin":"5db417c451322b336d3d2221a1c02505e2fd81859e090b859edceb41a56f759f","fur/movie-s02-1-1eeb07d5f13e5e.mp4":"1eeb07d5f13e5edcbf9c40e5d13a278f8483439e3c9c600212acaff287f4396f","fur/pose-s03-0-a52c8730de013a.bin":"a52c8730de013aeadca1dee7d9286295d9b30bd49fb0d838a00f6bf4c7c95d8f","fur/movie-s03-0-1d5298f627251e.mp4":"1d5298f627251eec92c32df3e8747a6b56a5dc68c748a49b13f927889eec310f","fur/pose-s03-1-569c060f78c323.bin":"569c060f78c3237f755ea5321b323faaa1c3f0e2515d15a1cb20a0fa97e01532","fur/movie-s03-1-cdf9e6af5ff213.mp4":"cdf9e6af5ff2138b93d86f9eb3552aec065441180c3d6f233c9eb7215906e689","fur/pose-s04-0-dfc5668a175c51.bin":"dfc5668a175c518ee2a044b13161d8c9acb0c5f0c88edc1f07e135bfb1a48b8f","fur/movie-s04-0-57ec9946a18f68.mp4":"57ec9946a18f68053890f8311b2c2a5588c910e7ab322e7919eb8764002c4f21","fur/pose-s04-1-c1029fdb651078.bin":"c1029fdb65107865631b1da465fb9cb50492fa9cf174d02f86b176a9472213af","fur/movie-s04-1-9c75c22527b9fa.mp4":"9c75c22527b9fa731c69e79386538e7784f9cd0399391449298891388f5fddb0","fur/pose-s05-0-30f9bb40aeb59e.bin":"30f9bb40aeb59eabae46753a09831828a01a5f2de5ee9c0cba3a78e02d18fbdb","fur/movie-s05-0-53eb2467f68087.mp4":"53eb2467f680872e9d3a70479cf38d1d9db71e8839402dd9148574c8815b30d4","fur/pose-s05-1-2d6955ef0b44c3.bin":"2d6955ef0b44c33deb04ae5f64f49fe7778e058ceb722b899a9c159ce038c59b","fur/movie-s05-1-c084fe5169246a.mp4":"c084fe5169246ac1aaa67f5060da384af8bc2eb8515b73601f973939fe72641d","fur/pose-s06-0-5b842574e511dd.bin":"5b842574e511dd6c0a8374aead2544e881cb999a4c5ab576eefb23a28d4277b1","fur/movie-s06-0-483cc7e8d83f52.mp4":"483cc7e8d83f523f20b4ff6268651e7b48735304f5384bacd3e134d7add1439a","fur/pose-s06-1-3e5a27846f58fe.bin":"3e5a27846f58fe838c68ce2f34eb17c6a88d8c6bedb2d4c39bf60ca5e6e0a3a1","fur/movie-s06-1-0553dc76e8d163.mp4":"0553dc76e8d163625e3ee95df1381682bf26966442c752d476657d196f1bea28","fur/pose-s07-0-ba3f4b39d29c90.bin":"ba3f4b39d29c9033dadb394e54e2c5730ce7cdd4bf1a68566df62315e92640eb","fur/movie-s07-0-4afc14b325a2cd.mp4":"4afc14b325a2cda40e717da63cbfc975ab1a15670387329439a3a39e5f4441b1","fur/pose-s07-1-eb3bfc4c9dd77d.bin":"eb3bfc4c9dd77dcef562215a68d27c3f99607ff4cc6d500875e26b28a0d389b4","fur/movie-s07-1-c47ce9346762e1.mp4":"c47ce9346762e161a7f310c8f859d52c400330ea6fc8b22acd3bbbfae1ce91e8","fur/pose-s08-0-8d01a912d84b90.bin":"8d01a912d84b90729fa483e5edd9ad5fd8f5d5ab1323e481388d78d6191d3533","fur/movie-s08-0-4fac292168baea.mp4":"4fac292168baeac24660d557592299fd40de3fcc3c2bc5ba58e92cd77e35e923","fur/pose-s08-1-27e60461193efa.bin":"27e60461193efa392e719345565a5337401aebcfc4791a35afcc447bdfc9f134","fur/movie-s08-1-b8f76f7a698133.mp4":"b8f76f7a698133645b3f9dd01ddcd1b7164d060c540ee7e86576cb1a8f3101c2","fur/pose-s09-0-3eadf79df8fbdf.bin":"3eadf79df8fbdfb3c272d6a0226b5c92fdebe07d65800c37cd46d75f364617a5","fur/movie-s09-0-3fb3785a4dce2a.mp4":"3fb3785a4dce2a621b8a60691fe8c3cd3dba7808afcad90d12da08c90f713cc8","fur/pose-s09-1-6614122227851f.bin":"6614122227851fe47a86d632b5300b93d12a82827d0e2036bcf6c4419f34b660","fur/movie-s09-1-f6c023d0eae07a.mp4":"f6c023d0eae07a749e43b1e0269e2e9b1b8edab68b241e1d5dbca89b1ab467ec","fur/pose-s10-0-3de571f56065e6.bin":"3de571f56065e6d39813a505161dba10bf90ba2ae1e7cfa493711426ffd33f91","fur/movie-s10-0-7ccc398b5f1727.mp4":"7ccc398b5f17274466e0d1f60e70ef3fd99eb932b1b1657a2d0b3efd0172bf44","fur/pose-s10-1-1bb97c1c86a950.bin":"1bb97c1c86a950bb091446f31c1b05b957e8155ba307fc5d28b1efa87a91e4df","fur/movie-s10-1-959efbcb148259.mp4":"959efbcb1482599af5ecd2e9748b0003c3ab2713be291948ef4c9634b1ed7961","fur/pose-s11-0-074c4619d000af.bin":"074c4619d000aff499ab131edc6fef0a956dda93ed3d777e20177bc84aad74dd","fur/movie-s11-0-3df768837a224f.mp4":"3df768837a224fb00941bd6fb68c68698b4cd111b08b04f32a0b90ff819b8817","fur/pose-s11-1-48dbcc589d2ebe.bin":"48dbcc589d2ebe958b07bd04b7009ffe0dd651958c5e77d35dd06f47b9cd8fcb","fur/movie-s11-1-141d27b54545d2.mp4":"141d27b54545d2e99792cfe3dac15980a7897579ab599db3b8a4d3153a3142d9","fur/pose-s12-0-2d757fcb345bca.bin":"2d757fcb345bca4067494fb80764446758207e1bf3117eb22f6d299095b18dae","fur/movie-s12-0-ea4190329a56a9.mp4":"ea4190329a56a927164e9586a233118c914ef15880cae5ec58982bf018d2e13b","fur/pose-s12-1-985f32c4a1641b.bin":"985f32c4a1641b68f8ccb83ab6c2e4d402119742eb1869ef2ff5cd329c5a71c3","fur/movie-s12-1-71575ad75e4cea.mp4":"71575ad75e4cea3336b3971f721ae825ec65eb02df930b5e56e8306c0d559da6","fur/pose-s13-0-baf211910a3dd2.bin":"baf211910a3dd2a6feda71d9da71617fc146063866132f4c62d4e3c1319b6ac2","fur/movie-s13-0-1ecfb53fe38e1e.mp4":"1ecfb53fe38e1efce20c04eddb8c9e085e8183a61ed45cf387ec1f167215d957","fur/pose-s13-1-1ff09936e9c45b.bin":"1ff09936e9c45b4f8a102e24d278d53e28345a7878c55c4859d94ba71dbc326c","fur/movie-s13-1-64e33c3176e8ad.mp4":"64e33c3176e8ad2392c370f8e178ab0d388e0a37073a9e2f42ac620fbe712229","fur/pose-s14-0-dcde51f3308009.bin":"dcde51f3308009f322217eceeaa80c88eba254177894351ca8f6db2e47af630a","fur/movie-s14-0-bce08a8a5fc67e.mp4":"bce08a8a5fc67e4d5f4b0e1f80743cd657c9e830a4b180a996415e48cb58c286","fur/pose-s14-1-7aec7130beb633.bin":"7aec7130beb63393c44f0b4d43e49e773fdfbcaac083a2424cc070f62f1e6830","fur/movie-s14-1-90cc4e092860b2.mp4":"90cc4e092860b2b474a170c70ddf2cef018b6630fb018c9c08894708cf717677","fur/pose-s15-0-eaabcac285123a.bin":"eaabcac285123a5fa8984c4d2ac71d9015312dc46fbcf362f3e8647b850c0fbf","fur/movie-s15-0-b2bc2f68dea580.mp4":"b2bc2f68dea580e166af193761ee4a99b60d9eb5fbef24563dca52b6d0adfabb","fur/pose-s15-1-6ee3e6ee016342.bin":"6ee3e6ee01634272d5d5ede1924b08187f3386249a0504e092a30017c78d8dd6","fur/movie-s15-1-596240d0d6bcd0.mp4":"596240d0d6bcd0ffe4c81046085cf95ff86c5bbbf6d237a1891283bb049e5b56","fur/pose-s16-0-b66f9e3b71f4da.bin":"b66f9e3b71f4da21c458571465ee037f7c8f3e8d886b3c346ba18164f978837f","fur/movie-s16-0-e39ebf67b3f131.mp4":"e39ebf67b3f1315f68d76ee680fe272202f4a483b981425fae0a4e868bc2bcf9","fur/pose-s16-1-86206907582cb9.bin":"86206907582cb9ba6f84ea0f72150aa50ee2ba694a2eec318364b0a4249e282a","fur/movie-s16-1-3b936c7124a816.mp4":"3b936c7124a8164d9cd6b8b61171dab70fcf54e7555e88a29e599223d178b55a","fur/pose-s17-0-f32750207ac136.bin":"f32750207ac13609a1f8f38707edf0f36b1329c5f328e015eadc06eac0057214","fur/movie-s17-0-68b3adf2549efe.mp4":"68b3adf2549efe4a30a4f11edbd01d5e05ff700aa289be7e9dc967bfb5438f75","fur/pose-s17-1-135dfce21096cd.bin":"135dfce21096cd280b9aedea8b8e979787496315bf1f984b3ea613aa8005dc6f","fur/movie-s17-1-199eca94fb7c30.mp4":"199eca94fb7c30f2643d372b28ac93453c58691127d8406b3651847bad2fde1d","fur/pose-s18-0-1ac6a28f1b4ae6.bin":"1ac6a28f1b4ae650ae5c8431f182f3a576b8e16cf1351e630a6e9774f9c94137","fur/movie-s18-0-05139565d8aeaa.mp4":"05139565d8aeaac002f091ea235508c4504214dfc8a7209ac0b4b9f57b530417","fur/pose-s18-1-5170305f089dbc.bin":"5170305f089dbcaf5475ebdfe207901fb1b5bfb3c33da3a4a0dcdf5c24ebe715","fur/movie-s18-1-e40542e7f8a311.mp4":"e40542e7f8a3114e930857f4f3ae8ec3cf9944edb597b4f99e11635310ceeec1","fur/pose-s19-0-e9974cacd6f644.bin":"e9974cacd6f644f573932fdad6a15f9162b35cabab76a67b41eb7ac4db006d4b","fur/movie-s19-0-16fc77ca133795.mp4":"16fc77ca133795a72efba4c0328b85a0a5fb2497de7db4eab2318a05228cc964","fur/pose-s19-1-7358ea98cc6af2.bin":"7358ea98cc6af2b2a0e9bf8896d7c19739ce0c1760ccd9695abdbb63068dea92","fur/movie-s19-1-ebe7587995c2e1.mp4":"ebe7587995c2e10245d24a869b6d6110764a0475b259c76ca18d8567ca721b6a","fur/pose-s20-0-815b69131673ac.bin":"815b69131673ac1256a6425266211653182c498869b320ad71f8621487d5ce20","fur/movie-s20-0-1752aaebb12036.mp4":"1752aaebb12036bf50ee9f83095015abf0ac631b23b83a7326eb71b682559a22","fur/pose-s20-1-74e57ca3e54601.bin":"74e57ca3e546014968ef8509bafdefd7a2970e9b596fd2098edc4ea58bdbdffb","fur/movie-s20-1-9ec2e203692ec6.mp4":"9ec2e203692ec6fefd1b0da0012ddb42a538d7975da0a8151ec413fc1b32c4af","fur/pose-s21-0-4a9632b1219d30.bin":"4a9632b1219d30be253a1ba23a230dc39910ae84f57b9c422d7d4de0d2f6fb21","fur/movie-s21-0-9d2ababd0c13fd.mp4":"9d2ababd0c13fd235eed5b21e818dc753fdf2cf05d17efe8c4c1871a06b5f738","fur/pose-s21-1-37f3c4f441a28f.bin":"37f3c4f441a28f8b0610a07e5613cd1b1a3e69ea3f96504607cea7132aa9a252","fur/movie-s21-1-26d5b86a924904.mp4":"26d5b86a9249041f66c9fb228848c732b0d1e714884ec6f1f0e57d84dc6ceb43","fur/pose-s22-0-c2820d929cd0fe.bin":"c2820d929cd0fec3f0617c8dce5fd00bb407aeae600d780f4565458a68883b84","fur/movie-s22-0-32433bd0bd0afa.mp4":"32433bd0bd0afa56a053b0ef1bc0b1e2f10a77c215163375b0803331facc91f7","fur/pose-s22-1-8844a6481e5e01.bin":"8844a6481e5e01249e66aabd4068592684b505f470e754d29b07757a13ead38e","fur/movie-s22-1-78b40ffe92ae17.mp4":"78b40ffe92ae178a7712b5b846849a3c29a7f5dbc2c5d82ea3dd422e047b685f","fur/pose-s23-0-e8c5b352a79ba0.bin":"e8c5b352a79ba0f542d70da24e5319480ece731c16af36eb51dd34e6458ab9f3","fur/movie-s23-0-b66e937578385e.mp4":"b66e937578385eb835047fa59b8de7ff3d6f052726f06dcbcd39157d23a76415","fur/pose-s23-1-7618359487f204.bin":"7618359487f204bdf3733dfc7609796e4b804a24f97da14fb9d34841a6c627b8","fur/movie-s23-1-7a2c29b46bf669.mp4":"7a2c29b46bf6699d2090417196976700dc6d7d4123ccc786fd2161495063b7d3","fur/pose-o00-0-6a59adde9b94db.bin":"6a59adde9b94db56531f152c0dc587f7b100ae70dba22882ed7d780e018f3de5","fur/movie-o00-0-c5dd4bd363144e.mp4":"c5dd4bd363144ed5c3de1bbf07fa92b864ebd5f3a99088eb3ae83d42b734cf3e","fur/pose-o00-1-c977a5fee96707.bin":"c977a5fee967073f8eb75c66a3c850da2d4afb1bd9e285196c5ffa4e40c51c7e","fur/movie-o00-1-005d74543b52fa.mp4":"005d74543b52fa56d4f31c38c7915757de771771464ace8bb465b06e4c59b7c0","fur/pose-o01-0-1b9a2d06f2759e.bin":"1b9a2d06f2759ed3389a83f2601f5135d61386021538aebd4c290d2cec9b6f20","fur/movie-o01-0-590d42aac2bff8.mp4":"590d42aac2bff81af882f3d11339bc7222fdcb5b96425c7fc15e66c5d51e6f52","fur/pose-o01-1-66921ddb2badb6.bin":"66921ddb2badb661192082a2553cdf90f8207c36079bb66bbcf8881d1a19f117","fur/movie-o01-1-6e3fe9c77c6f4a.mp4":"6e3fe9c77c6f4a003c27fb3da40fc19f719d596c05cb15a3aebb6444f64f0605","fur/pose-o02-0-3ad4bd9fbaa565.bin":"3ad4bd9fbaa565204f9acf1e4253bd59ed34cf0576b33876503112e74db83cf3","fur/movie-o02-0-cb923a0f510f05.mp4":"cb923a0f510f056729383219a4e9dc63081880de2042d93abef82e964eb4881c","fur/pose-o02-1-c0698c6af4cb3d.bin":"c0698c6af4cb3d9b70c48a928801721bc30e80922ac002cdc28cd043f31e476b","fur/movie-o02-1-0b637107a7a973.mp4":"0b637107a7a973e0b673eee9373ac991c60fd00ffb62eab900e266cfa65288c6","fur/pose-o03-0-d7a07addbb00f0.bin":"d7a07addbb00f0c79dc06047006aea25206b8cfabe7a249f27494d462037720a","fur/movie-o03-0-983db4dee29089.mp4":"983db4dee2908978e2f40cb94c0e04ad9b59304f1ff3ce1e47b2363e7e41fcdf","fur/pose-o03-1-f4c7dd274cb758.bin":"f4c7dd274cb75849684b71346f617611df99287eae22ce95a9326200f78242e3","fur/movie-o03-1-912f5f3e98b7a9.mp4":"912f5f3e98b7a99552cda7bcb9c7be5a3e1219f8af67a17404a15d6624f98082","fur/pose-o04-0-cc97a4639d5f4a.bin":"cc97a4639d5f4a4af009a74e1ec70510c0eb11cce8a7e69968852367937e23e3","fur/movie-o04-0-8418a57f515fa6.mp4":"8418a57f515fa6c12106891c1ac3de9b89b4d8627b90c1056ebc3f8f6072d43a","fur/pose-o04-1-f3202e49eb0ff1.bin":"f3202e49eb0ff1bcb5498913b98498d4c39c8a6e9e17256ec9d8874c473014a7","fur/movie-o04-1-981ba9858ba3b0.mp4":"981ba9858ba3b0bc4129ecb1780750ddf62a459fbb8ccd3b9e369c6f2b20bf7d","fur/pose-o05-0-8a806f8f0fec57.bin":"8a806f8f0fec57e7c90190ca82df5fe73bd8387222b1b05ef344d0a7cbc06356","fur/movie-o05-0-cd4f9ed923684f.mp4":"cd4f9ed923684f9c45c5a680daa91e7641faaafd54fe36bf5518befed8793123","fur/pose-o05-1-4573ec910cfab8.bin":"4573ec910cfab890859f760f7d307f95479286870e2495ad389c42c4574e96d4","fur/movie-o05-1-16945db5b33581.mp4":"16945db5b33581b1246b41803c544a1816097c0c3f00fe5d83b0ca4e448aa9fa","fur/pose-o06-0-c1f2f5267f3bea.bin":"c1f2f5267f3bea004e103da4e1c628ac0a6c4ae4cbc795939c99fcf1c4217fd0","fur/movie-o06-0-e4310249915f2c.mp4":"e4310249915f2c51d3a22c1c3ea335a8b663c8dea0e46ff2a4fd1f8e47643998","fur/pose-o06-1-e42be55ac61f51.bin":"e42be55ac61f514a60ff7b676e29fea8ded20b98fc346186e66f3df073ad2bab","fur/movie-o06-1-0365f2ad350704.mp4":"0365f2ad35070408856250315de5a6b9c94523e430cc6a7ea1fefb2e8b78f64c","fur/pose-o07-0-64b3a6830b4c2f.bin":"64b3a6830b4c2f69bb5c5ecb540487fb66697d7fea8786488745212ee938c0ba","fur/movie-o07-0-9b658d44c413a0.mp4":"9b658d44c413a060ba7c3023c0d284f9ad956faa83f675ac1291a6bb00ed9aaa","fur/pose-o07-1-1b992f4778ce84.bin":"1b992f4778ce844d23a7af9fe838b8d2d5e2216ecbd2eb646b2a15823271c01f","fur/movie-o07-1-0402d6e3a9fc37.mp4":"0402d6e3a9fc373406126966dd0599ec691e60ae195d0af1b6ff0db053f578b2","fur/pose-o08-0-274502c482d3e1.bin":"274502c482d3e1a027f5ea42c383f84ef05e9643ff47d94253c643e69e42cfd8","fur/movie-o08-0-ee9ad31397a63a.mp4":"ee9ad31397a63a74e7409e289762523d1e331f2443da49ca4cbc39d09f583a30","fur/pose-o08-1-a1c5ca23a2970a.bin":"a1c5ca23a2970a2c08128a513bda722fd8c9642b7b1692662f26e744e005316d","fur/movie-o08-1-26311fe710e037.mp4":"26311fe710e037b43c4880a77a70de9259d2eb945beb425444210db6d0aab691","fur/pose-o09-0-1fcad14f500c3e.bin":"1fcad14f500c3ecceadb2dfd42154112f262716140b0b4a59b2e20d7b8ea2b9a","fur/movie-o09-0-f4c39804a73086.mp4":"f4c39804a73086b4a040a3489034ab9be8c3df5af29b38cce27f36d8ca624d87","fur/pose-o09-1-d64360da59b175.bin":"d64360da59b17509c2ca26fb2625a858fc29ced7aa4921ed87deb6550271f488","fur/movie-o09-1-f7e9d5920c67d2.mp4":"f7e9d5920c67d271f03709186a1b051f2a6c1cccadda877f5d372e35c896fede","fur/pose-o10-0-755bb9bb310aea.bin":"755bb9bb310aea462ba6018161f34ea94cc6c1c899e1a6953c9075d2643771db","fur/movie-o10-0-159a7a135b5fe1.mp4":"159a7a135b5fe13c5406fb7e3947ca9bf9abee49325aac184b3b49f8566b1469","fur/pose-o10-1-fca3964f887010.bin":"fca3964f8870107d2493f6cce7ca9ba037f576377c20c00aff061421005ec63f","fur/movie-o10-1-dc2eba8c20a119.mp4":"dc2eba8c20a1198b29ff9b765a98608c9b2f0e1e7b00d2556686a1668b1f73d9","fur/pose-o11-0-9fbff3e130ad47.bin":"9fbff3e130ad47a50d83d66f92d6c64b44aa0ed09ff8f6717d19d5937b393117","fur/movie-o11-0-d9eb137abdf16e.mp4":"d9eb137abdf16eb50ab268b6eb8ad55dcb55099604e72df48c7479eefbe5325e","fur/pose-o11-1-1bc2469aa509e7.bin":"1bc2469aa509e76d992ca56dfffda809ca11f29960b74c8d50e3ef50bb84b45b","fur/movie-o11-1-dc7ef259fb226a.mp4":"dc7ef259fb226a50caeb3e693474c3ab96abf8a9cba663d585ec1be10c0e0593","fur/pose-o12-0-6126c6ca1b7473.bin":"6126c6ca1b74739912ea9c29a1491d32733ecb6d9076173398f9cd4652e9d221","fur/movie-o12-0-f852e6feb02322.mp4":"f852e6feb0232206358b5878f4a986cc5b54ee0ecd53a7ee857e542859a0e13f","fur/pose-o12-1-f6447560a9c150.bin":"f6447560a9c15066ec7846dfa944fe13bed51b65bc5e4f5c5e0213e13ae18c99","fur/movie-o12-1-801f55340b4b78.mp4":"801f55340b4b78de1f1e348a11f43bcaa2bcc774f93b5cf7d6a2d38395b66662","fur/pose-o13-0-9545942fda180b.bin":"9545942fda180b40500fded13fba993dd8bfebd6bcc3746d50e9d0d742a0fe16","fur/movie-o13-0-aab917c86e1d45.mp4":"aab917c86e1d45ce9f9dc030f3526fbde18d4f982fdc76508a9964838f532097","fur/pose-o13-1-f2d30857a2d7db.bin":"f2d30857a2d7db3db1df639d02e53ba8d27edd21388bd7a0c4386c9b0fb96cc4","fur/movie-o13-1-0543dcc2d55c76.mp4":"0543dcc2d55c7610b9bbcc498f0b3578fe9d04884eb2dfa261e0e0d16833e681","fur/pose-o14-0-1bc94d96ff8b78.bin":"1bc94d96ff8b789fe061ae0535f5e727ce1f8d81bc094153cf0b59b08f2d41e7","fur/movie-o14-0-36df0fb4b92363.mp4":"36df0fb4b923636a57c1f58e02499f2eee040a529c921e8034911a2842550e07","fur/pose-o14-1-fd4e2c9db18627.bin":"fd4e2c9db18627be912888a4564c48f03a35c070042a52c9e3a0dd94ac9029c4","fur/movie-o14-1-9b80fe157336d4.mp4":"9b80fe157336d4c154882990056aa4a6686fd154694d893a147d4ed179d3859b","fur/pose-o15-0-fd70232c0218a1.bin":"fd70232c0218a1320e9ad5ee408886e46b73b25927d448b599886c534182d8d7","fur/movie-o15-0-46cd2e82667e13.mp4":"46cd2e82667e133cabf85d9d8fd6116eaafed3cef3e5839940ce4fcfe9d70bb3","fur/pose-o15-1-caadf9895c3980.bin":"caadf9895c3980fbbe2d2daf06602fd39e26faa99fdfc16763836496f2255dcb","fur/movie-o15-1-62fcee0d744730.mp4":"62fcee0d744730eb26b9ef6194e8846e5710f3d32d45a5852020e007f94546c9","fur/pose-o16-0-6ac7a255d95c76.bin":"6ac7a255d95c76052bb9fde1ff17c4527973ef57d18be260cc75be08e5ebd7fc","fur/movie-o16-0-40acbee8ac9074.mp4":"40acbee8ac9074ad43178da9a997239aab05b014bc11577134d22020eb7935e6","fur/pose-o16-1-d8214597570e23.bin":"d8214597570e23678b70e86b86873fe565f7c0ac6e3dd36aa526488ccbe05a36","fur/movie-o16-1-956f5b3187883f.mp4":"956f5b3187883fd628abb6769ea17a7a0f4b52bee142d56ab60cb8e630e66164","fur/pose-o17-0-f00f69d2d6c5a2.bin":"f00f69d2d6c5a25e1a37fbdda4c290ed7ea011a75d1d1d702da971311dc27a66","fur/movie-o17-0-752d5a5c5aa853.mp4":"752d5a5c5aa8536cf4b3ea195d566d6c6094dd48b926b1cbc268be1cc887726d","fur/pose-o17-1-ef46ef4dea7436.bin":"ef46ef4dea743686e775b9cc79dc752a233b9bd4c5c62789eebd882f828b7c06","fur/movie-o17-1-2081ef2f82082d.mp4":"2081ef2f82082d5f8fa22fd012effc0c6fc1b529e2f8b5094f5f4b7f40a4f03e","fur/pose-o18-0-fe6e873ecbcd26.bin":"fe6e873ecbcd26b3c494896d7b07ccc2c898510d68fc33d89357e7b3253b5c28","fur/movie-o18-0-e079416f37c439.mp4":"e079416f37c4391deed39685b7e767150e78e65cecaf2ad0f9679a427288764e","fur/pose-o18-1-93a158356cb5ab.bin":"93a158356cb5abf0b1331717c1048688181b66212b12232410cff922b98e1a88","fur/movie-o18-1-5add0f466b5af1.mp4":"5add0f466b5af1bca7335e15a31916693935465629e1eb202a08e5fb7bdc3b61","fur/pose-o19-0-a9eb147f4e5351.bin":"a9eb147f4e5351198fdde451886b33beb191b6a943bb47155ec02376844cd1f8","fur/movie-o19-0-647a7e586441c6.mp4":"647a7e586441c6b156e869ee1d6fedd0427ed40abd9395f982820ef92d0b29e2","fur/pose-o19-1-353d89d82e2e10.bin":"353d89d82e2e106fd8d8ec805cae86cd53f776062133a8798829b7025843113c","fur/movie-o19-1-3bc22650f74334.mp4":"3bc22650f74334c58faafff63fe4dd364201d99c5e56b9cec2cf9c473802ddec","fur/pose-o20-0-2ca072e627c6d2.bin":"2ca072e627c6d23addd4e7dcd2f54c6416756423a8efb240c3b9ea9c26eabc58","fur/movie-o20-0-efb79bfac6577a.mp4":"efb79bfac6577a021308eef50474a4a9cbc16cc5551f66c260570f8ff1c0d501","fur/pose-o20-1-6f62409f4a5ae9.bin":"6f62409f4a5ae9f825d2f3b62456119196451772090f972cedda63957a3b979f","fur/movie-o20-1-500ea853c9dca3.mp4":"500ea853c9dca34b4e11b33d1f2e7237b386723479e29bcf868e29b338940ca5","fur/pose-o21-0-710b2235984768.bin":"710b22359847685de667395d24294e02ba7d2e1b12c5b306f55aed31da584b7a","fur/movie-o21-0-46929785d96239.mp4":"46929785d962398aae6564ba752ba87d314419bd84ec95cb89e7f7e50cb88dd1","fur/pose-o21-1-03cff349630daa.bin":"03cff349630daa2c7059d3b4678b634275bb13383d8ef953cff528fb11e9a1d9","fur/movie-o21-1-9a61c25139e109.mp4":"9a61c25139e109812f999163d6cb0b9c13b1ab94d54e27e8d2099b7d347b814e","fur/pose-o22-0-88c4dec15839d4.bin":"88c4dec15839d41d358d63486ca1dfd8a7b36e98d8bc0c3053c69f6739c83ef3","fur/movie-o22-0-518aeedf56a6ed.mp4":"518aeedf56a6edbd6952996d95c01a8d7192a7860e37fc891d09a70989de498b","fur/pose-o22-1-83645e8ca0616c.bin":"83645e8ca0616ccd605741a0452e3d892da70a119c09f90ae7d3adb19653357b","fur/movie-o22-1-e9a48aa0892f84.mp4":"e9a48aa0892f847280e2cb5d65cad24478b3136c7d1b20f9ef51341fa0ec2b2d","fur/pose-o23-0-8446717fdc504b.bin":"8446717fdc504b9c130f05b8f5903a3ad28f8abbbd6a6e27332e8c454315e3da","fur/movie-o23-0-2ababbdd896a58.mp4":"2ababbdd896a58a2a7a346778e17c1f2ed9548d205253f00b145d2157b7bfb9f","fur/pose-o23-1-0cb07c2819fab4.bin":"0cb07c2819fab4777f0fd395dc8b5630d7c002b52819901e68d10845097f1150","fur/movie-o23-1-9c3c0583998c4e.mp4":"9c3c0583998c4e8d291468cbb9051d54f990db4fb8a0a0eb176ee148b18a2ae4","fur/cover-73bf7618c1dbf0.jpg":"73bf7618c1dbf0c3dbba286c3ae5e7856df36252c8516b0d94caa15875435748","":"fb4df7e0b338181886b7bd12f48ae437a2d24b9a31a8f27b26a36035bbf645af"};
+const scope=self.registration.scope,home=new URL(scope).pathname;
+const prefix='fox-touch:'+home+':';
+const pages=prefix+'page:',cacheName=pages+files[''].slice(0,16),assetName=prefix+'assets';
+const url=k=>new URL(k,scope).href;
+const known=k=>Object.prototype.hasOwnProperty.call(files,k);
 async function remember(cache,key,response){
-  if(!response||!response.ok||response.status!==200||response.redirected)return false;
-  if((!response.url.startsWith(base)&&!(key&&!response.url&&response.type==='default'))||/\bno-store\b/i.test(response.headers.get('cache-control')||''))return false;
-  let data=await response.clone().arrayBuffer();
-  if(!key){
-    // Build a stable offline document from the authored head and the
-    // delivered game only. Response-specific header markup must not be
-    // saved between visits. Verify the entire result, not a partial hash.
-    const doc=new TextDecoder().decode(data),at=doc.indexOf(startOfGame);
-    if(at<0||!doc.slice(0,at).includes('<meta name="fox-version" content="23">'))return false;
-    data=new TextEncoder().encode(OFFLINE_HEAD+doc.slice(at));
-  }
-  const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',data));
-  const hex=Array.from(digest,x=>x.toString(16).padStart(2,'0')).join('');
-  if(hex!==FILES[key])return false;
-  const verified=key?response:new Response(data,{headers:{
-    'Content-Type':'text/html; charset=utf-8','X-Snow-Verified':String(Date.now())
-  }});
-  await cache.put(address(key),verified);
-  return true;
-}
-const pageName=url=>{
-  if(!url.startsWith(base))return false;
-  const path=url.slice(base.length).split(/[?#]/,1)[0];
-  return path===''||path==='index.html';
-};
-async function complete(cache){
-  const core=Object.keys(FILES).filter(key=>!key||key.endsWith('.js'));
-  for(const key of core)if(!await cache.match(address(key)))return false;
-  return true;
+ if(!response?.ok||response.status!==200||!known(key))return false;
+ const dg=await crypto.subtle.digest('SHA-256',await response.clone().arrayBuffer());
+ if(Array.from(new Uint8Array(dg),n=>n.toString(16).padStart(2,'0')).join('')!==files[key])return false;
+ await cache.put(url(key),response);return true
 }
 async function install(){
-  const cache=await caches.open(store);
-  // First try every already delivered copy. A fresh installation never
-  // re-fetches a missing picture or program in the background.
-  const older=(await caches.keys()).filter(n=>n!==store&&n.startsWith(prefix));
-  await Promise.all(Object.keys(FILES).map(async key=>{
-    // The previous worker may have served a matching immutable file without
-    // touching the HTTP cache. Re-verify it against the new manifest.
-    if(key)for(const name of older)try{
-      const prior=await caches.match(address(key),{cacheName:name});
-      if(await remember(cache,key,prior))return;
-    }catch{}
-    const variants=new Set([address(key)]);
-    if(!key){
-      // A share sheet may have appended a query to the page. Read only
-      // this game's already cached HTTP responses, storing a canonical URL.
-      for(const client of await self.clients.matchAll({includeUncontrolled:true,type:'window'})){
-        if(pageName(client.url))variants.add(client.url.split('#')[0]);
-      }
-    }
-    for(const url of variants)try{
-      const r=await fetch(url,{mode:'same-origin',cache:'only-if-cached'});
-      if(await remember(cache,key,r))return;
-    }catch{}
-  }));
-  const game=Object.keys(FILES).find(k=>k.startsWith('snow-game-'));
-  if(self.registration.active&&game&&older.length&&!await complete(cache)){
-    // The previous worker can win a slow navigation with its old page.
-    // In that case no client asks for the new hashed program. Advance
-    // only from an installed copy of this game and a verified new page.
-    let prior=false;
-    for(const name of older){
-      if(await caches.match(base,{cacheName:name})){prior=true;break}
-    }
-    if(prior){
-      const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),30000);
-      const obtain=async key=>{
-        if(await cache.match(address(key)))return true;
-        try{
-          return await remember(cache,key,await fetch(address(key),{
-            mode:'same-origin',redirect:'error',cache:key?'force-cache':'no-cache',signal:ctrl.signal
-          }));
-        }catch{return false}
-      };
-      try{
-        if(await obtain('')){
-          await Promise.all(Object.keys(FILES).filter(k=>k.endsWith('.js')).map(obtain));
-        }
-      }finally{clearTimeout(timer)}
-    }
-  }
-  if(game&&!await cache.match(address(game)))await cache.delete(base);
-  if(self.registration.active&&(!await complete(cache))){
-    // A partial rollout must not displace an older, complete offline game.
-    const names=await caches.keys();
-    for(const name of names){
-      if(name!==store&&name.startsWith(prefix)&&(await (await caches.open(name)).match(base))){
-        await caches.delete(store);
-        throw Error('Waiting for a verified game page');
-      }
-    }
-  }
-  await self.skipWaiting();
+ const c=await caches.open(cacheName);
+ let ready=false;
+ try{
+  ready=await remember(c,'',await fetch(scope,{mode:'same-origin',cache:'only-if-cached'}));
+ }catch{}
+ if(!ready)ready=await remember(c,'',await fetch(scope,{cache:'no-cache'}));
+ if(!ready)throw Error('Waiting for complete page');
+ await self.skipWaiting();
 }
 self.addEventListener('install',e=>e.waitUntil(install()));
+// A fast V23 cache fallback can return the retired UI before a slow online
+// upgrade completes. Ask only visible game windows which document won.
+// A live V24 session, the original home page and other tabs are left alone.
+async function migrate(client){
+ const u=new URL(client.url);
+ if(client.visibilityState!=='visible'||u.origin!==self.location.origin||
+    (u.pathname!==home&&u.pathname!==home+'index.html'))return;
+ const current=await new Promise(ok=>{
+  const ch=new MessageChannel();
+  const done=answer=>{clearTimeout(timer);ch.port1.close();ok(answer)};
+  const timer=setTimeout(()=>done(false),850);
+  ch.port1.onmessage=e=>done(e.data==='touch-24');
+  try{client.postMessage('touch-version',[ch.port2])}catch{done(true)}
+ });
+ if(current)return;
+ const live=await self.clients.get(client.id);
+ if(live&&live.url===client.url&&live.visibilityState==='visible'){
+  // Do not block activation on the next navigation's own fetch event.
+  live.navigate(live.url).catch(()=>{});
+ }
+}
 async function activate(){
-  const c=await caches.open(store);
-  if(await complete(c)){
-    for(const name of await caches.keys()){
-      if(name.startsWith(prefix)&&name!==store)await caches.delete(name);
-    }
-  }
-  await self.clients.claim();
+ const c=await caches.open(cacheName);
+ if(!await c.match(scope))return;
+ const keys=await caches.keys();
+ const upgrade=!keys.some(k=>k!==cacheName&&k.startsWith(pages))&&
+   keys.some(k=>k.startsWith('xue-ting:'+home+':'));
+ for(const key of keys)if(key.startsWith(pages)&&key!==cacheName)await caches.delete(key);
+ await self.clients.claim();
+ if(upgrade){
+  const clients=await self.clients.matchAll({type:'window'});
+  await Promise.all(clients.map(migrate));
+ }
 }
 self.addEventListener('activate',e=>e.waitUntil(activate()));
-function eligible(req){
-  if(req.method!=='GET'||!req.url.startsWith(base)||req.cache==='only-if-cached'||req.headers.has('range'))return;
-  const rel=req.url.slice(base.length);
-  if(req.mode==='navigate')return pageName(req.url)?'':undefined;
-  if(rel&&Object.prototype.hasOwnProperty.call(FILES,rel))return rel;
+async function read(event,key){
+ const r=event.request;
+ let c,hit;
+ try{c=await caches.open(key?assetName:cacheName);hit=await c.match(url(key))}catch{}
+ if(key&&hit&&r.cache!=='reload')return hit;
+ const live=(async()=>{
+  let res;
+  try{res=await fetch(r,key?{}:{cache:'no-cache'})}catch(err){if(hit)return hit;throw err}
+  if(!res.ok||res.status!==200)return hit||res;
+  if(key){
+   // The page has already validated binary assets before caching them.
+   // The script tag loads Three.js directly, so verify that one here.
+   if(c&&key.endsWith('.js'))event.waitUntil(remember(c,key,res.clone()).catch(()=>{}));
+   return res;
+  }
+  // Do not replace a verified new page with an outdated CDN response.
+  if(c){
+   const saved=await remember(c,key,res.clone()).catch(()=>false);
+   if(hit&&!saved&&(/name="fox-version" content="(?:1[0-9]|2[0-3])"/).test((await res.clone().text()).slice(0,2048)))return hit;
+  }
+  return res;
+ })().catch(err=>{if(hit)return hit;throw err});
+ if(key||!hit)return live;
+ let timer;
+ event.waitUntil(live.catch(()=>{}));
+ try{return await Promise.race([live,new Promise(resolve=>{timer=setTimeout(()=>resolve(hit),r.cache==='reload'?1250:360)})])}
+ finally{clearTimeout(timer)}
 }
-async function respond(e,key){
-  const req=e.request;
-  let c,cached;
-  try{c=await caches.open(store);cached=await c.match(address(key))}catch{}
-  // The script and opening clip are content-addressed. For a navigation
-  // prefer a current response, but don't leave the player on a blank page.
-  if(key&&!cached&&c&&key.endsWith('.js'))try{
-    const recovered=await caches.match(address(key),{cacheName:prefix+'repair'});
-    if(recovered&&await remember(c,key,recovered.clone()))cached=recovered;
-  }catch{}
-  if(key&&cached&&req.cache!=='reload')return cached;
-  const update=fetch(req).then(r=>{
-    if(!r.ok&&cached&&r.status>=500)return cached;
-    if(c&&r.ok)e.waitUntil(remember(c,key,r.clone()).catch(()=>{}));
-    return r;
-  }).catch(err=>{if(cached)return cached;throw err});
-  if(!cached||key)return update;
-  let timer;
-  // Keep an online check on every visit. A recently verified copy can
-  // start promptly on a second scan while its new response is in flight.
-  // Older installs still get the full window to notice a deployment.
-  const age=Date.now()-Number(cached.headers.get('X-Snow-Verified'));
-  const wait=age>=0&&age<600000&&req.cache!=='reload'?175:620;
-  const grace=new Promise(resolve=>{timer=setTimeout(()=>resolve(cached),wait)});
-  e.waitUntil(update.then(()=>{},()=>{}));
-  return Promise.race([update,grace]).finally(()=>clearTimeout(timer));
-}
-self.addEventListener('fetch',event=>{
-  const key=eligible(event.request);
-  if(key!==undefined)event.respondWith(respond(event,key));
+self.addEventListener('fetch',e=>{
+ const r=e.request;
+ if(r.method!=='GET'||r.cache==='only-if-cached'||r.headers.has('range'))return;
+ const u=new URL(r.url);
+ if(u.origin!==self.location.origin||!u.pathname.startsWith(home))return;
+ let key=u.pathname.slice(home.length);
+ if(r.mode==='navigate'){
+  if(key&&key!=='index.html')return;key='';
+ }else if(!key||!known(key))return;
+ e.respondWith(read(e,key))
 });
